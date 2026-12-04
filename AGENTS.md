@@ -1,0 +1,11 @@
+# Agent instructions
+- Read README and docs before implementation. Approved requirements take precedence over proposed implementation defaults; record material changes in ADRs.
+- Build vertical slices, starting with MIDI input, virtual keyboard, synth audio, and a patient-mode exercise. Do not build all roadmap features at once.
+- Keep TypeScript strict, pure music/learning logic independent of React and browser adapters. No server, mandatory login, telemetry, paid API or ML in MVP.
+- Use pnpm workspaces; verify package versions and licenses before installation. Avoid unnecessary dependencies and speculative abstractions.
+- Follow DESIGN_SYSTEM and UI_UX. Use Impeccable if actually installed in the coding environment; otherwise use design review and axe tests. No plugin required to build.
+- All strings localizable ES/EN. Accessible keyboard navigation, visible focus, reduced motion, non-color feedback. No generic dashboard clutter.
+- Audio clock is authoritative; avoid React state on every audio tick. Handle note-off, sustain, reconnect, panic, cleanup and audio unlock. Prevent MIDI feedback loops.
+- Validate imported content, never execute it, never ship unlicensed assets or secrets. No YouTube audio extraction. Never send private local songs to third parties without informed user action.
+- Add unit and integration tests for each slice; run lint, typecheck, tests and build before reporting completion. Physical MIDI/audio testing must be explicitly marked manual and unverified until performed.
+- Do not push, deploy, publish or purchase resources without appropriate authorization. Keep docs current. Report failures and deferred work.
