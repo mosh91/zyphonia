@@ -1,0 +1,6 @@
+{
+  "name": "@zyphonia/music-engine",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts"
+}

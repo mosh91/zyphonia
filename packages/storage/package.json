@@ -1,0 +1,10 @@
+{
+  "name": "@zyphonia/storage",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@zyphonia/music-engine": "workspace:*",
+    "dexie": "4.4.7"
+  }
+}

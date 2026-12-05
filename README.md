@@ -1,12 +1,47 @@
 # Zyphonia
+
 Learn music. Play freely.
 
-Free, open-source, MIDI-first piano learning and virtual instrument platform. Learn and Studio share one browser-based music engine. Spanish and English; desktop-first; optional offline downloads; no mandatory account.
+Zyphonia is a local-first, MIDI-first piano learning and virtual instrument platform. Learn and Studio share a browser-based engine and support Spanish and English.
 
-**Status:** design baseline v0.1, 2026-12-04. No application code or deployed service yet.
+## Run locally
 
-See [PRD](docs/PRD.md), [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), [Design System](docs/DESIGN_SYSTEM.md), and [AGENTS](AGENTS.md). All remaining specifications are in docs/.
+Use Node.js 22.13+ within Node 22, or Node 24, and pnpm 10.19.0 on your PATH. With Corepack installed, run `corepack enable` to set up the pnpm shim.
 
-Proposed tooling: Node LTS, pnpm workspaces, React, TypeScript, Vite. Installation commands will be valid after scaffold creation. Proposed production: root landing and app subdomain on Cloudflare Pages; domain ownership unverified.
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-Code license: MIT proposed/approved in planning; owner must confirm copyright notice before publication. Musical content and samples retain independent licenses.
+Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exercise. In **Studio**, connect a MIDI device or use the virtual piano. Focus a piano key to play with the computer keyboard. In **Settings**, choose the note names, theme, language, keyboard range and sound output. Preferences and completed attempts are stored by browser profile and origin.
+
+### Run with Docker
+
+With Docker running and Compose 2.34.0 or later, start the web container with hot reload from the repository root.
+
+```sh
+docker compose up --build --watch web
+```
+
+Open [localhost:5173](http://localhost:5173) in your host browser. The browser handles MIDI, audio and local storage. Press Ctrl+C to stop the foreground session, or run `docker compose down` to remove the containers and their network.
+
+## Verify
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Run browser tests and any checks that start or restart the app through Docker Compose.
+
+```sh
+docker compose run --build --rm e2e
+```
+
+A native build writes the production files to `apps/web/dist`. See the [testing guide](docs/TESTING.md#local-verification) for Docker-only checks and the restart workflow.
+
+M0 covers USB MIDI input, the virtual piano, synthesized sound and one patient-mode exercise. Physical MIDI and audio verification are pending. Follow the [Casio CT-S1 test procedure](docs/TESTING.md#manual-casio-ct-s1-usb-midi-on-macos).
+
+See the [PRD](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), and [roadmap](docs/ROADMAP.md). Code licensing is planned as MIT, pending confirmation of the copyright notice before publication. Musical content and third-party assets retain their own licenses.

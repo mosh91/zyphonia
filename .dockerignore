@@ -1,0 +1,16 @@
+.git
+.agents
+.aws
+.codex
+.impeccable
+assets
+**/.DS_Store
+**/.env
+**/.env.*
+**/.npmrc
+**/*.key
+**/*.pem
+**/node_modules
+**/dist
+**/playwright-report
+**/test-results

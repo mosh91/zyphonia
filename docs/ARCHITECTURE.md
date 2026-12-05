@@ -12,3 +12,12 @@ MIDI adapter -> normalized event -> router -> audio / evaluation / recorder / bo
 Audio unlock after gesture, MIDI permission handling, device disconnect cleanup, no unintended MIDI echo, all-notes-off, sustain state. Prevent competing tabs from controlling one session where feasible. Use same-origin secondary window with BroadcastChannel; no assumed cross-origin data access. Validate messages and recover from disconnect.
 ## Boundaries
 Music core contains pure domain plus interfaces; Web MIDI/Web Audio adapters belong in browser infrastructure. UI rendering is not timing source. Repositories version schemas and support portable export. No private credentials in frontend. Optional Supabase uses publishable key and verified per-user RLS, explicit consent and conflict handling; never expose service role key.
+
+## M0 workspace
+
+- `apps/web` contains the React app, the Browser MIDI and Tone.js adapters, the SVG piano, and the Learn, Studio and Settings routes. The root redirects to Learn.
+- `packages/music-engine` normalizes MIDI bytes and routes notes by source, channel and pitch. It also supplies note names, tuning and piano geometry.
+- `packages/learning-engine` evaluates the built-in patient-mode exercise independently of browser APIs.
+- `packages/storage` persists preferences and attempt history in IndexedDB with Dexie.
+
+M0 uses native Web MIDI for input. The router calls the audio port synchronously. UI note and pedal updates are coalesced to browser animation frames. Timing for live synthesis uses the Web Audio clock. Tempo maps and transport scheduling are future work.

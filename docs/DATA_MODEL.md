@@ -3,3 +3,7 @@ IndexedDB via Dexie; one app origin. Proposed stores (primary key id unless note
 Repository interfaces async, with local implementations; optional remote adapters later. Preserve user data in migrations and test old version fixtures. Storage persistence request is best-effort; browser eviction, clearing data, profile/device/origin changes can lose access. Show storage estimates, errors, deletion controls and backup reminders.
 Backup v1: versioned JSON or ZIP manifest plus structured data, MIDI recordings and instrument references; explicitly report omitted audio/sample binaries and unavailable URLs. No claim that metadata-only backup restores offline media. User may separately retain original media. Import preview, schema validation, conflict strategy (skip/replace/duplicate), atomic write where practical. Exclude secrets and auth tokens.
 Cloud later: optional Supabase Auth + Postgres RLS, per-user rows, explicit sync opt-in, tombstones, revision/conflict resolution, offline queue; design and security review before enabling. No mandatory auth.
+
+## M0 schema
+
+Dexie schema version 1 uses two stores. `settings` has a single `preferences` record with language, theme, note naming, inclusive MIDI range, synth mode and preferred MIDI input ID. `attempts` stores the attempt ID, exercise ID, exercise version, completion time in ISO UTC, wrong-note count and pitch accuracy. A compound index returns the latest completed result for the current version of each exercise. The browser's storage permissions, profile and origin determine availability.

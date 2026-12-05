@@ -7,5 +7,6 @@
 - All strings localizable ES/EN. Accessible keyboard navigation, visible focus, reduced motion, non-color feedback. No generic dashboard clutter.
 - Audio clock is authoritative; avoid React state on every audio tick. Handle note-off, sustain, reconnect, panic, cleanup and audio unlock. Prevent MIDI feedback loops.
 - Validate imported content, never execute it, never ship unlicensed assets or secrets. No YouTube audio extraction. Never send private local songs to third parties without informed user action.
+- Use Docker Compose for every test that starts or restarts the app. Run browser end-to-end tests with `docker compose run --build --rm e2e`. For interactive tests, start `web` with `docker compose up --build --wait web` and restart it with `docker compose restart web`. Follow [the testing guide](docs/TESTING.md) for readiness and hardware checks.
 - Add unit and integration tests for each slice; run lint, typecheck, tests and build before reporting completion. Physical MIDI/audio testing must be explicitly marked manual and unverified until performed.
 - Do not push, deploy, publish or purchase resources without appropriate authorization. Keep docs current. Report failures and deferred work.

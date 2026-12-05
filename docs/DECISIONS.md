@@ -1,2 +1,19 @@
 # Decisions and open items
-Confirmed: all five discovery blocks as captured in PRD; Zyphonia branding, open source, local-first, optional future Supabase, separate landing, desktop-first. Proposed implementation choices: monorepo, single app origin, domain names, exact route paths, adapters, scoring weights/tolerances, spaced intervals, schema and milestones. Validate package versions/licenses, sample sources, domain ownership, GitHub repository owner, copyright notice, physical MIDI compatibility, accessibility and latency. Branding reference is conceptual; final SVG not yet produced. No repository, deployment, app scaffold or tests created by this documentation bundle. No plugin dependency. Resolve first two or three repertoire songs when implementing M1.
+
+The [PRD](PRD.md) records approved product requirements. [Architecture](ARCHITECTURE.md) records ADR-001 through ADR-004. Domain ownership, GitHub repository ownership, the copyright notice, physical MIDI compatibility and latency remain open. Resolve the first repertoire songs in M1.
+
+## ADR-005 · Native MIDI input for M0
+
+Use the browser's Web MIDI API behind an input-only adapter. M0 needs permission, port discovery, connection state and channel messages. Native MIDI supplies those capabilities and keeps the workspace independent of WebMidi.js. The adapter requests access with SysEx disabled, opens one selected input, flushes that source on disconnect and retries its ID on reconnect. It requests no MIDI output.
+
+## ADR-006 · Live synth scope and clock
+
+Use 32 bounded Tone.js voices with a shared output level and limiter. Live input plays at the current audio clock time, preserving source timestamps in the music event contract for later use. Hardware-only mode mutes the web synth. The keyboard's Local Control determines whether its built-in sound plays in the other modes. Switching tabs or losing window focus clears browser note state. Per-device latency calibration, output routing and transport scheduling are deferred.
+
+## ADR-007 · First patient-mode exercise and persistence
+
+Use a built-in four-step C-major exercise. Single-note steps require exact pitches. The chord step requires C4, E4 and G4 physically held together with no extra keys. The order and time between chord attacks are unrestricted. Pedal-held voices do not count toward the held pitches. Pitch accuracy is completed steps divided by completed steps plus wrong pitches, rounded to a whole percent. The mastery threshold remains 85%. Save settings and completed results in versioned IndexedDB. Live exercise position stays in memory. The landing page, installable PWA and offline downloads are outside M0.
+
+## ADR-008 · Docker Compose for local app tests
+
+Keep native pnpm available for routine development. Use Compose whenever a test starts or restarts Zyphonia. The `web` service provides Vite with hot reload at `http://localhost:5173`, so the host browser retains the same origin for MIDI permissions and IndexedDB. The on-demand `e2e` service provides its own Vite instance and a Chromium build matched to the workspace Playwright version. Both services use the same Node.js major version, pnpm version and workspace lockfile. Docker is scoped to local development and verification. The hosted app remains a static build.

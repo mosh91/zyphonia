@@ -1,0 +1,24 @@
+{
+  "name": "zyphonia",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.19.0",
+  "engines": { "node": "^22.13.0 || ^24.0.0" },
+  "scripts": {
+    "dev": "pnpm --filter @zyphonia/web dev",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @zyphonia/web test:e2e",
+    "build": "pnpm --filter @zyphonia/web build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.15.29",
+    "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

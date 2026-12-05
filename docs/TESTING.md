@@ -1,3 +1,45 @@
 # Testing strategy
 Vitest: MIDI normalization, sustain, repeated notes and disconnect, pitch/chord/inversion/transposition, clock mapping, score matching, adaptive tempo, import validation, storage migrations and backup roundtrip. Fake device/clock/audio ports. Integration tests: routing without echo, sample failure fallback, audio unlock, event subscription cleanup, reconnect and panic. Playwright: onboarding, practice, local reload, locale/theme, keyboard navigation, import/export, offline reload, secondary display. axe-core checks plus manual assistive technology and contrast review. CI: frozen install, lint, typecheck, unit tests, build, e2e as configured. Never claim device tests based on mocked events.
 Manual target: Casio CT-S1 via USB on Mac Chromium; Windows/Linux and other supported devices later. Verify velocity, pedal, local hardware audio, audio interface if available, latency and CPU under polyphony, background/tab changes, offline downloads, device unplug and live transitions. Document OS/browser/keyboard versions and measured results. No live-stage reliability claim until tested. Performance targets TBD based on measurements; no fabricated benchmarks.
+
+## Local verification
+
+Use Docker Compose for tests that start or restart Zyphonia. Run the browser suite from the repository root. The `e2e` container starts its own Vite instance and runs Chromium without publishing a port. It can run alongside the interactive `web` container.
+
+```sh
+docker compose run --build --rm e2e
+```
+
+To run lint, typechecking, unit and integration tests, and the production build in Docker too, run these checks in a disposable `web` container.
+
+```sh
+docker compose run --build --rm web sh -ec 'pnpm lint && pnpm typecheck && pnpm test && pnpm build'
+```
+
+For an interactive test, start `web` and open [localhost:5173](http://localhost:5173) in the host browser.
+
+```sh
+docker compose up --build --wait web
+```
+
+When the test calls for an app restart, restart the container and wait for Vite to respond before reloading the same page. Keep the browser profile, hostname and port the same when checking saved data. If files changed outside a Compose Watch session, rerun the build command above to pick up those changes.
+
+```sh
+docker compose restart web
+docker compose up --wait web
+```
+
+## Manual Casio CT-S1 USB MIDI on macOS
+
+**Status: pending.** The browser suite exercises simulated MIDI, and physical USB, speakers, headphones, pedal and latency remain unverified.
+
+1. Check macOS compatibility on the [Casio CT-S1 support page](https://support.casio.com/global/en/emi/manual/CT-S1/). With the Casio powered off, connect its rear **USB TO HOST** Micro-B port to the Mac using a USB data cable. On a USB-C Mac, use a USB-C-to-USB-A data adapter with a USB-A-to-Micro-B data cable. Plug a compatible sustain pedal into the rear **PEDAL** jack, then power on the Casio. If macOS asks to allow the accessory, unlock the Mac and choose **Allow**. See the [Casio guide, EN-11 and EN-62–63](https://www.casio.com/content/dam/casio/global/support/manuals/electronic-musical-instruments/pdf/008-en/c/CTS1_usersguide_EN.pdf#page=64) and [Apple’s USB accessory instructions](https://support.apple.com/en-us/102282).
+2. Open **Audio MIDI Setup** from Applications → Utilities, then choose **Window → Show MIDI Studio**. Verify the Casio appears. If it is missing, click **Rescan MIDI** and check the cable, adapter and power before continuing. See [Apple’s MIDI Studio instructions](https://support.apple.com/en-us/guide/audio-midi-setup/amsd0b13f5d9/mac).
+3. From the repository root, run `docker compose up --build --wait web`. Open [localhost:5173](http://localhost:5173) in Chrome. Go to **Studio**, choose **Connect MIDI**, allow MIDI access, and select **CASIO USB-MIDI** from the input list if necessary. Check for **MIDI connected** and **Sound on**. If sound did not start, click **Enable sound** again.
+4. In **Settings → Sound output**, select **Zyphonia synth**. Hold the Casio’s **FUNCTION** button and press **F♯2** (the third black key from the left) until the low confirmation tone indicates Local Control is off. Release **FUNCTION**. Return to **Studio**. Set a comfortable Mac volume. Play middle C softly and then firmly, checking for **C4**, changing velocity values and different synth levels. Hold C4, E4 and G4 and verify you hear a chord. Release the notes and check that the indicators clear.
+5. Hold the pedal, play and release middle C, and check **Sustain on** and a dashed piano key. Release the pedal and check **Sustain off**, the cleared indicator and the synth release. If the pedal has been reassigned, hold **FUNCTION** and press **F6** repeatedly to cycle to the one-tone **Pedal sustain** setting. Refer to the [Casio guide, EN-49 and EN-54–55](https://www.casio.com/content/dam/casio/global/support/manuals/electronic-musical-instruments/pdf/008-en/c/CTS1_usersguide_EN.pdf#page=56).
+6. Hold a note with the pedal down and unplug USB. Confirm the app reports the disconnect and clears its notes, pedal and sound. Release the physical keys and pedal, reconnect, and check that the input resumes. While holding a fresh note, click **Stop sound** and verify the browser synth stops and clears. Play again. Repeat once while switching browser tabs to check cleanup on focus loss.
+7. Go to **Learn**, click **Start exercise**, then play and release **C4**, **E4** and **G4** individually. Hold all three together. Check **Exercise complete** and **100% pitch accuracy**, then reload the same URL and verify **Last result: 100% pitch accuracy**.
+8. Restore Casio Local Control with **FUNCTION + F♯2** and listen for the high tone. Verify **Keyboard sound only** produces Casio sound with a silent Mac synth, then **Both sounds** plays through both. Record macOS and Chrome versions, hardware variant, cable, pedal, output device, and any latency, stuck-note or polyphony observations.
+
+If Chrome denies MIDI permission, allow it for the local site in its site settings and select **Retry MIDI**. USB MIDI carries key and pedal messages. Zyphonia generates its own sound through the Mac’s selected audio output.
