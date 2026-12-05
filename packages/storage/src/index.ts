@@ -31,6 +31,17 @@ export type Attempt = {
   accuracy: number
 }
 
+export type LocalRecording = {
+  id: string
+  title: string
+  filename: string
+  createdAt: string
+  duration: number
+  audio: Blob
+}
+
+export type LocalRecordingInfo = Omit<LocalRecording, 'audio'>
+
 export const defaults: Settings = {
   plan: { minutes: 30, focus: 'balanced' },
   language: 'system', theme: 'system', names: 'language',
@@ -42,11 +53,13 @@ export class LocalStore extends Dexie {
   attempts!: EntityTable<Attempt, 'id'>
 
   songs!: EntityTable<LocalSong, 'id'>
+  audioLibrary!: EntityTable<LocalRecording, 'id'>
 
   constructor(name = 'zyphonia') {
     super(name)
     this.version(1).stores({ settings: 'key', attempts: 'id, [exerciseId+version+createdAt]' })
     this.version(2).stores({ songs: 'id, createdAt' })
+    this.version(3).stores({ audioLibrary: 'id, createdAt' })
   }
 
   async loadSettings(): Promise<Settings> {
@@ -70,6 +83,11 @@ export class LocalStore extends Dexie {
       attempts: await this.attempts.toArray(),
       songs: (await this.songs.toArray()).map(({ id, title, midi, abc, musicxml }) => ({ id, title, midi, abc, musicxml })),
     })))
+  }
+
+  recordings() {
+    return liveQuery(() => this.audioLibrary.orderBy('createdAt').reverse()
+      .toArray(row => row.map(({ id, title, filename, createdAt, duration }) => ({ id, title, filename, createdAt, duration }))))
   }
 
   async saveAttempt(attempt: Attempt) {

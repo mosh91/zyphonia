@@ -13,6 +13,7 @@ import { systemLanguage } from './i18n'
 import { session } from './session'
 
 const Planner = lazy(() => import('./components/planner'))
+const LocalAudio = lazy(() => import('./components/local-audio'))
 const Songs = lazy(() => import('./components/songs'))
 
 const navigation = [
@@ -232,6 +233,7 @@ export function App() {
             <Route path="/learn/planner" element={<Suspense fallback={<p role="status">{t('planLoading')}</p>}>
               <Planner plan={settings.plan} update={update} ready={loaded && !restoring} />
             </Suspense>} />
+            <Route path="/learn/songs/audio" element={<Suspense fallback={<p role="status">{t('recordingLoading')}</p>}><LocalAudio reset={reset} /></Suspense>} />
             <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />
             <Route path="/studio" element={<>
               <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>

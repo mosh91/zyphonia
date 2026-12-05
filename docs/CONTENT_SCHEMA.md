@@ -27,3 +27,9 @@ The limit is 32,768 characters, 4,096 steps and ten notes per chord. Multiple tu
 The importer accepts UTF-8, uncompressed partwise `.musicxml` and `.xml` scores up to 512 KiB. Scores can have up to 64 parts and 4,096 pitched onsets per part. It extracts notes in written measure order, combines simultaneous attacks across voices within a part and skips tied continuations marked for playback. Rests, unpitched notes, cue notes and grace notes do not become practice targets. A part with a chord wider than ten notes is unavailable for practice.
 
 The reader follows [MusicXML 4.0 partwise score structure and note timing](https://www.w3.org/2021/06/musicxml40/tutorial/midi-compatible-part/). It accepts standard MIDI pitches. Compressed and timewise scores, transposing instruments, fractional alterations and divisions changes after events within a measure are outside this slice. Practice follows the written measures once. Repeats and navigation markings are preserved in the source, while practice uses the order in the file. Staff rendering and timed playback are separate work.
+
+## M2 local audio import
+
+The audio library accepts MP3 and RIFF/WAVE files up to 50 MiB each. It checks the file signature and asks the browser to load metadata before saving. The browser must report a finite positive duration for the selected encoding. Recognizing a header does not guarantee that a browser can play the whole file.
+
+Playback uses a local browser media URL. The player supports seeking and speed changes from 0.5× to 1.5× with the browser's pitch preservation. Users can download the original bytes or remove a recording from the library. See the [HTML media specification](https://html.spec.whatwg.org/multipage/media.html).

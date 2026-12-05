@@ -45,3 +45,7 @@ Read a bounded subset of ABC to derive pitches for the same practice component u
 ## ADR-015 · Use native XML parsing for MusicXML import
 
 Use the browser's XML parser and pass the detached document tree to the music engine. This adds no dependency. Strip the recognized historical MusicXML public DTD declaration before parsing and reject custom document declarations. Read only the fields needed for local pitch practice and never insert the imported XML into the page. Preserve the original score so later notation and timed playback can use it.
+
+## ADR-016 · Play local audio with the browser media element
+
+Keep imported MP3 and WAV recordings in IndexedDB and play them through a browser media element with revocable object URLs. File validation checks metadata before persisting an import. This supports seeking and variable-speed practice without audio transcoding or new dependencies. Keep the original bytes available for download, separate from the bounded JSON backup. The synth and media player each handle their own clocks. Connecting recordings to song timelines is a later slice.

@@ -17,6 +17,8 @@ Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exer
 
 In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. Use **Import MIDI** for pitched tracks, **Import ABC** for single-voice tunes, and **Import MusicXML** for parts in an uncompressed score. These imports save the original content locally and offer patient practice in sections. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
 
+In **Learn → Songs → Local audio**, import a browser-playable MP3 or WAV up to 50 MiB. Use the player to seek or change speed while you practice. **Download original** saves a separate copy of a recording. Audio files stay in the current browser profile and are outside the JSON backup.
+
 In **Learn → Lessons → Play on the beat**, choose a tempo and play five notes after a four-beat count-in. Open **Timing calibration** to adjust for your keyboard and sound output. Each completed take shows the timing of each note and saves a score for that tempo.
 
 In **Learn → Practice planner**, choose a 15-, 30-, 45- or 60-minute session and a focus. Follow the lesson and song links in any order. Completed attempts schedule reviews, and each review reopens the original exercise, tempo or chart transposition.

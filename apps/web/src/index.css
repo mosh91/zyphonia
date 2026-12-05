@@ -398,3 +398,7 @@ input[aria-invalid="true"] { border-color: var(--error); }
 @media (min-width: 900px) {
   .planner-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
+
+.audio-player { width: 100%; }
+.audio-player audio { width: 100%; min-width: 0; }
+.audio-player .music-controls { margin-top: 0; }

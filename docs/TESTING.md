@@ -69,3 +69,7 @@ Unit fixtures verify octave marks, major and minor key signatures, measure accid
 ## M2 local MusicXML checks
 
 Unit fixtures cover named parts, chord onsets, multi-voice cursor changes, tie continuations, invalid durations and unsupported score features. Docker browser checks cover custom document declaration rejection, importing a standard partwise score, completing the second part, reopening its review, exporting the original source and restoring the backup. The practice screen also runs through axe.
+
+## M2 local audio checks
+
+Unit tests validate MP3 and WAV signature handling. The Docker browser test uses a generated WAV to cover rejecting a damaged file, saving and reopening a valid recording, seeking, speed changes, stopping audio, downloading the original bytes and confirmed removal. The player is checked with axe at mobile width. Physical audio output remains unverified.

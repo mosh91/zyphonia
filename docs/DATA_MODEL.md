@@ -35,3 +35,7 @@ ABC songs store the original text in the songs store with an ABC discriminator. 
 ## M2 local MusicXML
 
 MusicXML songs store the original text and a MusicXML discriminator in the songs store. Backup restore validates the source again. A completed attempt identifies the score, part and section so its review reopens the same part and section.
+
+## M2 local audio
+
+IndexedDB schema version 3 adds the audio library. Each record stores an ID, display title, original filename, creation time, duration and original audio blob. The browser manages storage quota by origin and profile. The JSON backup excludes audio records and blobs. Users can download the original file from the library and import it on another device.

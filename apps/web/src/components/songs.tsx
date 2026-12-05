@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { chartShift } from '../practice-catalog'
 import { useTranslation } from 'react-i18next'
 import { chordName, chordVoicing, maxSongInput, parseSongChart, transposeChord, type NoteNames, type SongChart } from '@zyphonia/music-engine'
@@ -106,6 +106,7 @@ export default function Songs(environment: PracticeEnvironment) {
   return <>
     <header className="workspace-intro"><h1>{t('songs')}</h1><p>{t('songsIntro')}</p></header>
     {requested && !linked && <p role="status">{t('planSongUnavailable')}</p>}
+    <div className="learn-return"><Link className="text-action" to="/learn/songs/audio">{t('localAudio')}</Link></div>
     <div className="songs-layout">
       <div>
         {songs.length > 0 && <section className="learn-section" aria-labelledby="saved-songs">
