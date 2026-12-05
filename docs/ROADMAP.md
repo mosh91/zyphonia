@@ -39,11 +39,12 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 - [x] Play the five-note keyboard lesson against a steady beat with a count-in, per-note timing feedback and a locally saved score for each tempo.
 - [x] Calibrate input timing with taps and retain the offset on the current device.
 - [x] Follow the lesson on a piano roll with beat numbers, note names and a text equivalent.
-- [ ] Add spaced reviews and a practice planner.
+- [x] Plan a 15-, 30-, 45- or 60-minute session and reopen completed exercises when their spaced reviews are due.
 
 ### Repertoire, offline access and Studio
 
-- [ ] Import MIDI, ABC, MusicXML and local audio.
+- [x] Import local MIDI files and practice pitched tracks by section in patient mode.
+- [ ] Import ABC, MusicXML and local audio.
 - [ ] Support manual sync with local media and official YouTube embeds.
 - [ ] Prepare score-led practice for Para Elisa, Preludio en Do mayor BWV 846, and Sonata para piano en Do mayor K. 545.
 - [ ] Offer a licensed public catalog and managed offline downloads.

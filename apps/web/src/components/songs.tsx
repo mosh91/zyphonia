@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { chartShift } from '../practice-catalog'
 import { useTranslation } from 'react-i18next'
 import { chordName, chordVoicing, maxSongInput, parseSongChart, transposeChord, type NoteNames, type SongChart } from '@zyphonia/music-engine'
 import { practiceSection } from '@zyphonia/learning-engine'
 import type { LocalSong } from '@zyphonia/storage'
 import { session } from '../session'
 import { repertoire, type RepertoireChart } from '../repertoire'
+import { MidiImport, MidiSongPractice } from './midi-song'
 import { Metronome } from './metronome'
 import { Practice, type PracticeEnvironment } from './practice'
 import { Button } from './ui/button'
@@ -30,6 +33,9 @@ function Chart({ chart, names, shift }: { chart: SongChart; names: NoteNames; sh
 
 export default function Songs(environment: PracticeEnvironment) {
   const { t } = useTranslation()
+  const [query, setQuery] = useSearchParams()
+  const requested = query.get('song')
+  const [loaded, setLoaded] = useState(false)
   const [songs, setSongs] = useState<LocalSong[]>([])
   const [selected, setSelected] = useState<LocalSong | RepertoireChart>()
   const [source, setSource] = useState('')
@@ -42,7 +48,7 @@ export default function Songs(environment: PracticeEnvironment) {
     let current = true
     void session.store.songs.orderBy('createdAt').reverse().toArray().then(list => {
       if (current) setSongs(previous => [...previous, ...list.filter(song => !previous.some(item => item.id === song.id))])
-    }, () => { if (current) setError('storageReadError') })
+    }, () => { if (current) setError('storageReadError') }).finally(() => { if (current) setLoaded(true) })
     return () => { current = false }
   }, [])
 
@@ -86,9 +92,20 @@ export default function Songs(environment: PracticeEnvironment) {
     }
   }
 
-  if (selected) return <SongPractice key={selected.id} song={selected} close={() => setSelected(undefined)} {...environment} />
+  const linked = requested ? repertoire.find(song => song.id === requested) ?? songs.find(song => song.id === requested) : undefined
+  const active = selected ?? linked
+  function close() {
+    setSelected(undefined)
+    if (requested) setQuery({})
+  }
+  if (active && 'midi' in active && active.midi) return <MidiSongPractice key={active.id + query.toString()}
+    song={active} close={close} initialTrack={Number(query.get('track') ?? -1)} initialSection={Number(query.get('section') ?? 0)} {...environment} />
+  if (active) return <SongPractice key={active.id + ':' + (selected ? 0 : chartShift(query.get('shift')))} song={active} initialShift={selected ? 0 : chartShift(query.get('shift'))}
+    close={close} {...environment} />
+  if (requested && !loaded) return <p role="status">{t('loadingSongs')}</p>
   return <>
     <header className="workspace-intro"><h1>{t('songs')}</h1><p>{t('songsIntro')}</p></header>
+    {requested && !linked && <p role="status">{t('planSongUnavailable')}</p>}
     <div className="songs-layout">
       <div>
         {songs.length > 0 && <section className="learn-section" aria-labelledby="saved-songs">
@@ -147,17 +164,21 @@ export default function Songs(environment: PracticeEnvironment) {
         </form>}
       </section>
     </div>
+    <MidiImport onSave={song => {
+      setSongs(previous => [song, ...previous])
+      setSelected(song)
+    }} />
   </>
 }
 
-function SongPractice({ song, close, ...environment }: PracticeEnvironment & { song: LocalSong | RepertoireChart; close: () => void }) {
+function SongPractice({ song, close, initialShift, ...environment }: PracticeEnvironment & { song: LocalSong | RepertoireChart; close: () => void; initialShift: number }) {
   const { t } = useTranslation()
   const builtIn = 'titleKey' in song ? song : undefined
   const title = 'titleKey' in song ? t(song.titleKey) : song.title
   const parsed = useMemo(() => parseSongChart(song.source), [song.source])
   const chart = 'chart' in parsed ? parsed.chart : undefined
   const count = chart?.chords.length ?? 0
-  const [shift, setShift] = useState(0)
+  const [shift, setShift] = useState(initialShift)
   const [from, setFrom] = useState('1')
   const [to, setTo] = useState(String(count))
   const [loop, setLoop] = useState<ReturnType<typeof practiceSection>>()

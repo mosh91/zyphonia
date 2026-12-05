@@ -1,4 +1,5 @@
-export const masteryThreshold = 85
+export { masteryThreshold } from './mastery'
+export * from './planner'
 
 export const firstExercise = {
   id: 'c-major-triad',

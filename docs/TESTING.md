@@ -53,3 +53,11 @@ The Docker browser suite covers importing and transposing a chart, finishing the
 The timing tests exercise early, late, wrong, extra and missing attacks, matching boundaries and calibration with duplicate or insufficient taps. Docker browser tests cover a five-note take, a result after reload, panic, hardware-only calibration, and the Spanish piano roll at mobile width with reduced motion and axe, and a count-in that keeps the five touch targets and stop control visible after resizing.
 
 Physical timing remains unverified. With the Casio connected, open **Learn → Play on the beat**, calibrate using the Casio and the chosen output, then play the exercise at two tempos. Compare the click, visual cue and per-note feedback. Disconnect during a take and confirm that the incomplete take has no saved score. Record the device, audio route, browser, measured offset and observations alongside the M0 hardware results.
+
+## M2 planner checks
+
+The unit suite covers minute allocation for every session length and emphasis, the mastery threshold, early and same-day repeats, the fourteen-day cap, calendar boundaries and backup compatibility. Docker browser tests follow a lesson through two practice days, confirm that session choices survive reload, open restored chart and tempo reviews, and check Spanish controls, keyboard navigation and accessibility at phone width.
+
+## M2 local MIDI checks
+
+Unit fixtures cover running status, percussion, simultaneous attacks, truncated tracks, invalid lengths and unsupported files. The Docker browser suite rejects a damaged import, saves and rehearses a valid local melody, then reopens the saved section through spaced reviews.

@@ -17,11 +17,12 @@ const lessons = [
 export function LearnNavigation() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const onLesson = pathname !== '/learn/chords' && pathname !== '/learn/songs'
+  const onLesson = pathname !== '/learn/chords' && pathname !== '/learn/songs' && pathname !== '/learn/planner'
   return <nav className="learn-nav" aria-label={t('learnNavigation')}>
     <Link to="/learn" aria-current={onLesson ? 'location' : undefined}>{t('lessons')}</Link>
     <NavLink to="/learn/chords">{t('chordExplorer')}</NavLink>
     <NavLink to="/learn/songs">{t('songs')}</NavLink>
+    <NavLink to="/learn/planner">{t('planner')}</NavLink>
   </nav>
 }
 

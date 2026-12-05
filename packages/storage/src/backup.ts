@@ -1,17 +1,30 @@
 import { z } from 'zod'
 import { maxBackupBytes } from './backup-limit'
-import { isKeyboardRange, maxSongInput, parseSongChart } from '@zyphonia/music-engine'
+import { isKeyboardRange, maxMidiBytes, maxSongInput, parseSongChart, readMidiSource } from '@zyphonia/music-engine'
 
 const id = z.string().min(1).max(180)
 const timestamp = z.iso.datetime()
 
-export const songSchema = z.object({
+const songIdentity = z.object({
   id, title: z.string().trim().min(1).max(120), createdAt: timestamp,
-  source: z.string().min(1).max(maxSongInput).refine(source => 'chart' in parseSongChart(source)),
 })
+export const songSchema = z.union([songIdentity.extend({
+  midi: z.undefined().optional(),
+  source: z.string().min(1).max(maxSongInput).refine(source => 'chart' in parseSongChart(source)),
+}), songIdentity.extend({
+  midi: z.literal(true),
+  source: z.string().max(maxMidiBytes * 2).refine(source => 'file' in readMidiSource(source)),
+})])
 export type LocalSong = z.infer<typeof songSchema>
 
+const planSchema = z.object({
+  minutes: z.literal([15, 30, 45, 60]),
+  focus: z.enum(['balanced', 'technique', 'theory', 'reading', 'repertoire']),
+})
+export type PlanPreferences = z.infer<typeof planSchema>
+
 const preferences = z.object({
+  plan: planSchema.optional(),
   language: z.enum(['system', 'en', 'es']),
   theme: z.enum(['system', 'light', 'dark']),
   names: z.enum(['language', 'latin', 'american']),

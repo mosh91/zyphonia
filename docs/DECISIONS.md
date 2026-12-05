@@ -29,3 +29,11 @@ Use a lazy-loaded VexFlow treble staff with a text equivalent for the reading le
 ## ADR-011 · Clock and scoring for the first timed lesson
 
 Use the same Web Audio clock for click scheduling, the four-beat count-in, the piano roll and note matching. The input router passes the original event timestamp so delayed event delivery can be mapped back onto the audio clock. In hardware-only mode the transport runs silently and the learner can use the visual beat cues. An interrupted take is discarded. Store one tap-calibrated offset per browser profile for this slice. The [learning engine](LEARNING_ENGINE.md#m2-timed-keyboard-exercise) describes the timing windows and score.
+
+## ADR-012 · Calculate review dates from completed attempts
+
+Use the local attempt history as the source for spaced review dates and daily practice status. This includes existing attempts and avoids maintaining a second schedule during backup merge or cross-tab practice. Only completed exercises change the schedule. Track each timed tempo and each chart transposition separately so a review opens the exact exercise that earned it. Session minutes are suggestions and remain independent of the audio transport.
+
+## ADR-013 · Import MIDI pitches for patient practice
+
+Use a bounded Standard MIDI File reader for the import slice. The current practice flow needs track identity, note-on pitch and tick order. It preserves the original bytes so later playback and score work can read duration, tempo and other supported events from the source. There is no added runtime dependency for this reader.

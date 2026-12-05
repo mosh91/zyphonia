@@ -17,3 +17,13 @@ The JSON backup includes preferences, imported charts and completed attempts. Bu
 ## M2 timing
 
 Preferences include a signed timing offset in milliseconds, defaulting to zero for existing profiles. Like the MIDI input identifier, calibration stays with the device when restoring a portable backup. Completed timed attempts use separate exercise IDs for each tempo, with the version identifying the scoring policy. The backup includes their overall score and error count. Per-beat feedback is shown for the current take. Stopped takes and calibration runs do not create attempts.
+
+## M2 practice plans
+
+The preferences record can store a session length and focus. Existing profiles start with 30 balanced minutes. JSON backups include both choices. Restoring a backup created before the planner preserves the current plan preferences.
+
+Review dates and daily completion are computed from supported, version-matched attempts in local calendar days. Restoring or merging attempts rebuilds the same schedule from the merged history in the device's current time zone. The planner omits reviews for missing charts and unsupported exercise versions.
+
+## M2 local MIDI
+
+MIDI entries share the songs store and have a MIDI discriminator. Their source field stores the original file as hexadecimal text. Current backups preserve these entries and validate them before restoring. Backups without MIDI entries remain compatible with earlier readers. Editions with MIDI import are required to restore backups containing MIDI entries. Completed MIDI sections use an exercise ID with the song ID, track and section, so a review can reopen the same material.

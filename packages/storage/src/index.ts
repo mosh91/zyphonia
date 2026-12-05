@@ -1,7 +1,7 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { liveQuery, type EntityTable } from 'dexie'
 import { isKeyboardRange, type KeyboardRange, type NoteNames } from '@zyphonia/music-engine'
 
-import type { LocalBackup, LocalSong } from './backup'
+import type { LocalBackup, LocalSong, PlanPreferences } from './backup'
 
 export type { LocalBackup, LocalSong } from './backup'
 export { maxBackupBytes } from './backup-limit'
@@ -17,6 +17,7 @@ export type Settings = {
   names: 'language' | NoteNames
   range: KeyboardRange
   audio: 'software' | 'hardware' | 'both'
+  plan: PlanPreferences
   timingOffsetMs: number
   midiId: string
 }
@@ -31,6 +32,7 @@ export type Attempt = {
 }
 
 export const defaults: Settings = {
+  plan: { minutes: 30, focus: 'balanced' },
   language: 'system', theme: 'system', names: 'language',
   range: { low: 48, high: 72 }, audio: 'software', midiId: '', timingOffsetMs: 0,
 }
@@ -63,6 +65,13 @@ export class LocalStore extends Dexie {
       .last()
   }
 
+  practiceHistory() {
+    return liveQuery(() => this.transaction('r', this.attempts, this.songs, async () => ({
+      attempts: await this.attempts.toArray(),
+      songs: (await this.songs.toArray()).map(({ id, title, midi }) => ({ id, title, midi })),
+    })))
+  }
+
   async saveAttempt(attempt: Attempt) {
     await this.attempts.put(attempt)
   }
@@ -84,8 +93,8 @@ export class LocalStore extends Dexie {
 
   restoreBackup(backup: LocalBackup) {
     return this.transaction('rw', this.settings, this.songs, this.attempts, async () => {
-      const { midiId, timingOffsetMs } = await this.loadSettings()
-      const settings = { ...backup.settings, midiId, timingOffsetMs }
+      const { midiId, timingOffsetMs, plan } = await this.loadSettings()
+      const settings = { ...backup.settings, midiId, timingOffsetMs, plan: backup.settings.plan ?? plan }
       const [songs, attempts] = await Promise.all([
         this.songs.bulkGet(backup.songs.map(song => song.id)),
         this.attempts.bulkGet(backup.attempts.map(attempt => attempt.id)),

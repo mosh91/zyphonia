@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { timedTempos } from '../practice-catalog'
 import { useTranslation } from 'react-i18next'
 import { calibrationBeats, calibrationBpm, calibrationOffset, countInBeats, finishTimed,
   noteExercise, playTimed, recordTap, startTimed, type TimedTake } from '@zyphonia/learning-engine'
@@ -21,7 +23,11 @@ type SavedResult = { attempt: Attempt; score: ReturnType<typeof finishTimed>; st
 
 export function TimedPractice({ settings, names, ready, update }: PracticeEnvironment & { ready: boolean; update: UpdateSettings }) {
   const { t } = useTranslation()
-  const [tempo, setTempo] = useState(80)
+  const [query] = useSearchParams()
+  const [tempo, setTempo] = useState(() => {
+    const bpm = Number(query.get('bpm'))
+    return timedTempos.includes(bpm) ? bpm : 80
+  })
   const [mode, setMode] = useState<Mode>()
   const [beat, setBeat] = useState(-countInBeats)
   const [notice, setNotice] = useState('')
@@ -174,7 +180,7 @@ export function TimedPractice({ settings, names, ready, update }: PracticeEnviro
           setResult(undefined)
           setLast(undefined)
           setNotice('')
-        }}>{[60, 80, 100, 120].map(bpm => <option key={bpm}>{bpm}</option>)}</select></label>
+        }}>{timedTempos.map(bpm => <option key={bpm}>{bpm}</option>)}</select></label>
         {mode ? <Button variant="outline" onClick={() => { cancel(); setMode(undefined) }}>{t('stopTake')}</Button>
           : <Button disabled={disabled} onClick={() => void start('practice')}>{t('startTimed')}</Button>}
         <span role="status" className="timed-cue">{cue}</span>

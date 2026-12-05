@@ -16,3 +16,11 @@ The chord explorer shows a root, chord type and inversion on the piano. Song pra
 The five ascending quarter notes use a four-beat count-in at 60, 80, 100 or 120 BPM. Each note-on belongs to the nearest target beat within half a beat. The first attack claims the beat. A matching pitch within 110 ms scores a hit. Other attacks on that beat count as extras. The result labels early, late, wrong and missed notes individually. The percentage is on-time correct notes divided by the number of targets plus extras. Duration, dynamics and sustain have no weight in this exercise. The tolerance is provisional pending musician and hardware testing.
 
 Calibration estimates a signed input offset from taps along with eight quarter notes at 80 BPM after a four-beat count-in. The median uses the first tap within 250 ms of each beat and requires at least four distinct beats. A failed calibration retains the previous value. Scoring subtracts the offset from each incoming onset. Recalibrate after changing the input device or audio output.
+
+## M2 practice planner and spaced reviews
+
+The planner divides 15, 30, 45 or 60 minutes among technique, theory, reading and repertoire. The balanced plan gives the areas equal weight. A selected focus receives double weight. Rounding by largest remainder preserves the total in whole minutes. The minutes are practice suggestions. A completed attempt marks its area as practiced today. Free practice opens Studio.
+
+Each supported exercise version has its own review history. This includes each tempo of the timed lesson and each practiced chart transposition. The first completed attempt schedules a review for the next local calendar day. A score of at least 85% on a due review increases the interval along the 1-, 3-, 7- and 14-day schedule. A lower score restarts the sequence with a review tomorrow. A successful early repeat keeps the existing due date. These initial intervals are provisional.
+
+Within each area, the plan shows an activity already practiced today, otherwise the oldest due activity, otherwise a starting activity. All due exercises also remain directly accessible in the review list. Future reviews show the date and can be opened early.

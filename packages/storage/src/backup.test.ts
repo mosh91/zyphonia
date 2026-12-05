@@ -19,3 +19,18 @@ it('rejects malformed data, unsupported versions, invalid songs and duplicate ID
   expect(readBackup(JSON.stringify({ ...backup, songs: [song, song] }))).toBeUndefined()
   expect(readBackup(JSON.stringify({ ...backup, settings: { ...backup.settings, range: { low: 80, high: 60 } } }))).toBeUndefined()
 })
+
+it('round-trips planner preferences, accepts older backups and rejects unsupported choices', () => {
+  const backup = makeBackup({ settings: { ...defaults, plan: { focus: 'reading', minutes: 45 } }, songs: [], attempts: [] })
+  expect(readBackup(JSON.stringify(backup))?.settings.plan).toEqual({ focus: 'reading', minutes: 45 })
+  delete backup.settings.plan
+  expect(readBackup(JSON.stringify(backup))).toBeDefined()
+  expect(readBackup(JSON.stringify({ ...backup, settings: { ...backup.settings, plan: { focus: 'invalid', minutes: 0 } } }))).toBeUndefined()
+})
+
+it('preserves the original MIDI source in a backup and rejects damaged MIDI', () => {
+  const midi = { ...song, midi: true as const, source: '4d546864000000060000000100604d54726b0000000800903c6400ff2f00' }
+  const backup = makeBackup({ settings: defaults, songs: [midi], attempts: [] })
+  expect(readBackup(JSON.stringify(backup))?.songs).toEqual([midi])
+  expect(readBackup(JSON.stringify({ ...backup, songs: [{ ...midi, source: midi.source.slice(0, -2) }] }))).toBeUndefined()
+})

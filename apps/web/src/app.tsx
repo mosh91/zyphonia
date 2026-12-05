@@ -12,6 +12,7 @@ import { Button } from './components/ui/button'
 import { systemLanguage } from './i18n'
 import { session } from './session'
 
+const Planner = lazy(() => import('./components/planner'))
 const Songs = lazy(() => import('./components/songs'))
 
 const navigation = [
@@ -225,9 +226,12 @@ export function App() {
             <Route path="/learn" element={<Lessons lesson="chord" {...environment} />} />
             <Route path="/learn/keyboard" element={<Lessons lesson="keyboard" {...environment} />} />
             <Route path="/learn/reading" element={<Lessons lesson="reading" {...environment} />} />
-            <Route path="/learn/timed" element={<TimedPractice key={reset} {...environment} ready={loaded && !restoring && audio !== 'unlocking'} update={update} />} />
+            <Route path="/learn/timed" element={<TimedPractice key={reset + location.search} {...environment} ready={loaded && !restoring && audio !== 'unlocking'} update={update} />} />
             <Route path="/learn/diagnostic" element={<Diagnostic names={names} />} />
             <Route path="/learn/chords" element={<ChordExplorer {...environment} />} />
+            <Route path="/learn/planner" element={<Suspense fallback={<p role="status">{t('planLoading')}</p>}>
+              <Planner plan={settings.plan} update={update} ready={loaded && !restoring} />
+            </Suspense>} />
             <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />
             <Route path="/studio" element={<>
               <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>

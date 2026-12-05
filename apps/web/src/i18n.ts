@@ -1,3 +1,5 @@
+import { enMidiFile, esMidiFile } from './midi-file-copy'
+import { enPlanner, esPlanner } from './planner-copy'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { enLearning, esLearning } from './m1-copy'
@@ -111,7 +113,7 @@ const es: Record<keyof typeof en, string> = {
 export const systemLanguage = () => navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
 
 void i18next.use(initReactI18next).init({
-  resources: { en: { translation: { ...en, ...enLearning, ...enTimed } }, es: { translation: { ...es, ...esLearning, ...esTimed } } },
+  resources: { en: { translation: { ...en, ...enLearning, ...enTimed, ...enPlanner, ...enMidiFile } }, es: { translation: { ...es, ...esLearning, ...esTimed, ...esPlanner, ...esMidiFile } } },
   lng: systemLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
