@@ -402,3 +402,20 @@ input[aria-invalid="true"] { border-color: var(--error); }
 .audio-player { width: 100%; }
 .audio-player audio { width: 100%; min-width: 0; }
 .audio-player .music-controls { margin-top: 0; }
+
+.media-sync { max-width: 740px; padding: 12px 0; }
+.sync-audio { width: 100%; }
+.sync-video { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; background: var(--midnight); }
+.sync-cues li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.classical-score { max-width: 850px; margin-bottom: 20px; }
+.classical-score figcaption { font-weight: 650; margin-bottom: 6px; }
+.classical-score ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
+.classical-score li { min-width: 0; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.classical-score svg { max-width: 100%; height: auto; }
+.classical-score .mono { color: var(--muted); font-size: 0.82rem; }
+.classical-score [data-score-active] path { fill: var(--selected-ink); stroke: var(--selected-ink); stroke-width: 1.6; }
+@media (max-width: 700px) {
+  .classical-score ol { grid-template-columns: minmax(0, 1fr); }
+  .classical-score[data-playing="true"] li:not([aria-current]) { display: none; }
+}

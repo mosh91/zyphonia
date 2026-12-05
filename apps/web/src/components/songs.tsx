@@ -5,9 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { chordName, chordVoicing, maxSongInput, parseSongChart, transposeChord, type NoteNames, type SongChart } from '@zyphonia/music-engine'
 import { practiceSection } from '@zyphonia/learning-engine'
 import type { LocalSong } from '@zyphonia/storage'
+import { classicalRepertoire } from '../classical-repertoire'
 import { session } from '../session'
 import { repertoire, type RepertoireChart } from '../repertoire'
 import { NoteSongImport, NoteSongPractice } from './note-song'
+import { SongMedia } from './song-media'
 import { Metronome } from './metronome'
 import { Practice, type PracticeEnvironment } from './practice'
 import { Button } from './ui/button'
@@ -122,6 +124,13 @@ export default function Songs(environment: PracticeEnvironment) {
             <p>{song.tune} · {t('hymnChart')}</p>
           </li>)}</ul>
         </section>
+        <section className="learn-section" aria-labelledby="classical-repertoire">
+          <h2 id="classical-repertoire">{t('classicalRepertoire')}</h2>
+          <ul className="learn-list">{classicalRepertoire.map(excerpt => <li key={excerpt.id}>
+            <Link to={`/learn/songs/classical/${excerpt.id}`} className="text-action">{t(excerpt.title)}</Link>
+            <p>{excerpt.attribution}</p>
+          </li>)}</ul>
+        </section>
       </div>
       <section className="learn-section" aria-labelledby="import-song">
         <h2 id="import-song">{t('importSong')}</h2>
@@ -213,6 +222,7 @@ function SongPractice({ song, close, initialShift, ...environment }: PracticeEnv
         {builtIn && <p className="field-help chart-credit">{t('hymnCredit', { edition: builtIn.edition })}{' '}
           <a className="text-action" href={builtIn.credit} target="_blank" rel="noreferrer">{t('chartEdition')}</a>
         </p>}
+        <SongMedia id={song.id} chords={chart.chords.map(chord => chordName(chord, environment.names))} reset={environment.reset} />
         <details className="practice-tools">
           <summary>{t('practiceTools')}</summary>
           <Metronome enabled={environment.settings.audio !== 'hardware'} />

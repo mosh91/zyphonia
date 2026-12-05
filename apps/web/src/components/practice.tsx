@@ -15,6 +15,7 @@ type PracticeProps = PracticeEnvironment & {
   title?: string
   intro?: string
   beforePractice?: ReactNode
+  renderScore?: (step: number | undefined) => ReactNode
   repeat?: boolean
   compact?: boolean
   stepLabels?: readonly string[]
@@ -34,7 +35,7 @@ export function Practice({ title, intro, beforePractice, sessionKey, ...activity
 }
 
 function PatientPractice({
-  settings, names, reset, exercise = firstExercise, repeat = false, compact = false, stepLabels,
+  settings, names, reset, exercise = firstExercise, repeat = false, compact = false, stepLabels, renderScore,
 }: Omit<PracticeProps, 'title' | 'intro' | 'beforePractice' | 'sessionKey'>) {
   const count = exercise.steps.length
   const { t } = useTranslation()
@@ -110,6 +111,7 @@ function PatientPractice({
 
   return (
     <>
+      {renderScore?.(state ? step : undefined)}
       <section className="practice" aria-labelledby="practice-title">
         <div className="practice-header">
           <div className="practice-mode"><CircleHelp size={18} aria-hidden="true" /><h2 id="practice-title">{t('patient')}</h2></div>

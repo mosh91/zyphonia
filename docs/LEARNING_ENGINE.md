@@ -24,3 +24,7 @@ The planner divides 15, 30, 45 or 60 minutes among technique, theory, reading an
 Each supported exercise version has its own review history. This includes each tempo of the timed lesson and each practiced chart transposition. The first completed attempt schedules a review for the next local calendar day. A score of at least 85% on a due review increases the interval along the 1-, 3-, 7- and 14-day schedule. A lower score restarts the sequence with a review tomorrow. A successful early repeat keeps the existing due date. These initial intervals are provisional.
 
 Within each area, the plan shows an activity already practiced today, otherwise the oldest due activity, otherwise a starting activity. All due exercises also remain directly accessible in the review list. Future reviews show the date and can be opened early.
+
+## M2 classical score practice
+
+The classical excerpts use one sequence of pitches and written durations per measure to draw the staff and build patient-mode exercises. The active note advances with a correct pitch. Rests and written lengths appear in notation, while pitch accuracy is scored independently of duration and tempo. Attempts use stable exercise IDs and enter the usual spaced review schedule.

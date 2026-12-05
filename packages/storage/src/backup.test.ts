@@ -41,3 +41,11 @@ it('preserves imported ABC text and rejects ABC with unsupported notation', () =
   expect(readBackup(JSON.stringify(backup))?.songs).toEqual([abc])
   expect(readBackup(JSON.stringify({ ...backup, songs: [{ ...abc, source: 'K:G\n|: G A B :|' }] }))).toBeUndefined()
 })
+
+it('round-trips valid media markers and rejects unordered cue times', () => {
+  const timeline = { id: song.id, source: { kind: 'local' as const, recordingId: 'recording' },
+    cues: [{ chord: 0, seconds: 1.25 }, { chord: 1, seconds: 3 }] }
+  const backup = makeBackup({ settings: defaults, songs: [song], attempts: [], timelines: [timeline] })
+  expect(readBackup(JSON.stringify(backup))?.timelines).toEqual([timeline])
+  expect(readBackup(JSON.stringify({ ...backup, timelines: [{ ...timeline, cues: [...timeline.cues].reverse() }] }))).toBeUndefined()
+})

@@ -14,6 +14,7 @@ import { session } from './session'
 
 const Planner = lazy(() => import('./components/planner'))
 const LocalAudio = lazy(() => import('./components/local-audio'))
+const ClassicalPractice = lazy(() => import('./components/classical-practice'))
 const Songs = lazy(() => import('./components/songs'))
 
 const navigation = [
@@ -234,6 +235,7 @@ export function App() {
               <Planner plan={settings.plan} update={update} ready={loaded && !restoring} />
             </Suspense>} />
             <Route path="/learn/songs/audio" element={<Suspense fallback={<p role="status">{t('recordingLoading')}</p>}><LocalAudio reset={reset} /></Suspense>} />
+            <Route path="/learn/songs/classical/:excerpt" element={<Suspense fallback={<p role="status">{t('loadingScore')}</p>}><ClassicalPractice {...environment} /></Suspense>} />
             <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />
             <Route path="/studio" element={<>
               <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>

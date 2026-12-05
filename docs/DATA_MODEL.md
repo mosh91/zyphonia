@@ -39,3 +39,7 @@ MusicXML songs store the original text and a MusicXML discriminator in the songs
 ## M2 local audio
 
 IndexedDB schema version 3 adds the audio library. Each record stores an ID, display title, original filename, creation time, duration and original audio blob. The browser manages storage quota by origin and profile. The JSON backup excludes audio records and blobs. Users can download the original file from the library and import it on another device.
+
+## M2 media timelines
+
+IndexedDB schema version 4 adds one timeline per chord chart. It stores a local recording ID or a validated YouTube video ID and ordered chord indices with timestamps in seconds. Source changes clear markers. If local audio is missing after a restore, reimport it and reattach it to recover the markers when all timestamps fit. Backups preserve timeline metadata and merge timelines with missing chart IDs. The recording itself is downloaded separately.

@@ -1,3 +1,5 @@
+import { enClassical, esClassical } from './classical-copy'
+import { enMediaSync, esMediaSync } from './media-sync-copy'
 import { enLocalAudio, esLocalAudio } from './local-audio-copy'
 import { enMidiFile, esMidiFile } from './midi-file-copy'
 import { enPlanner, esPlanner } from './planner-copy'
@@ -114,7 +116,7 @@ const es: Record<keyof typeof en, string> = {
 export const systemLanguage = () => navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
 
 void i18next.use(initReactI18next).init({
-  resources: { en: { translation: { ...en, ...enLearning, ...enTimed, ...enPlanner, ...enMidiFile, ...enLocalAudio } }, es: { translation: { ...es, ...esLearning, ...esTimed, ...esPlanner, ...esMidiFile, ...esLocalAudio } } },
+  resources: { en: { translation: { ...en, ...enLearning, ...enTimed, ...enPlanner, ...enMidiFile, ...enLocalAudio, ...enMediaSync, ...enClassical } }, es: { translation: { ...es, ...esLearning, ...esTimed, ...esPlanner, ...esMidiFile, ...esLocalAudio, ...esMediaSync, ...esClassical } } },
   lng: systemLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

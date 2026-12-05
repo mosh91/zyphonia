@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { firstExercise, noteExercise, readingExercise, type PracticeArea } from '@zyphonia/learning-engine'
 import type { Attempt, LocalSong } from '@zyphonia/storage'
+import { classicalExercise, classicalRepertoire } from './classical-repertoire'
 import { repertoire } from './repertoire'
 
 export const timedTempos = [60, 80, 100, 120]
@@ -37,6 +38,10 @@ export function practiceCatalog({ attempts, songs }: PracticeHistory, t: TFuncti
     const title = titles.get(parts[1]!)
     const shift = chartShift(parts[2]!)
     if (title && String(shift) === parts[2]) addSong(parts[1]!, shift, title)
+  }
+  for (const excerpt of classicalRepertoire) {
+    const { id, version } = classicalExercise(excerpt)
+    add({ id, version, area: 'repertoire', title: t(excerpt.title), path: '/learn/songs/classical/' + excerpt.id })
   }
   const noteSongs = new Map(songs.filter(song => song.midi || song.abc || song.musicxml).map(song => [song.id, song]))
   for (const { exerciseId } of attempts) {

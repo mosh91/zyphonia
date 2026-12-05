@@ -49,3 +49,11 @@ Use the browser's XML parser and pass the detached document tree to the music en
 ## ADR-016 · Play local audio with the browser media element
 
 Keep imported MP3 and WAV recordings in IndexedDB and play them through a browser media element with revocable object URLs. File validation checks metadata before persisting an import. This supports seeking and variable-speed practice without audio transcoding or new dependencies. Keep the original bytes available for download, separate from the bounded JSON backup. The synth and media player each handle their own clocks. Connecting recordings to song timelines is a later slice.
+
+## ADR-017 · Attach media to chord charts with manual markers
+
+Store time markers separately from chart sources and patient-mode score data. Local audio provides the playback clock and highlights the latest saved marker. YouTube opens through the official privacy-enhanced iframe after a user action. The requested URL contains the video ID, the selected start time and the interface language. The app keeps chart data local and uses the player as provided. Closing the panel or invoking Stop sound stops local playback and unloads the iframe.
+
+## ADR-018 · Start classical practice with short sourced excerpts
+
+Ship three opening excerpts with local VexFlow notation and playable targets drawn from the same data. Keep adaptations visible in the practice view and link to complete source editions. These excerpts introduce note reading and are independent of full-score practice, piano fingering and performance evaluation.

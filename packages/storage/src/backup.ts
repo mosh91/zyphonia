@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { parseMusicXmlSource } from './musicxml-source'
 import { maxBackupBytes } from './backup-limit'
-import { isKeyboardRange, maxAbcSize, maxMidiBytes, maxMusicXmlSize, maxSongInput, parseAbc, parseSongChart, readMidiSource } from '@zyphonia/music-engine'
+import { isKeyboardRange, maxAbcSize, maxMidiBytes, maxMusicXmlSize, maxSongInput, parseAbc, parseSongChart, readMidiSource, validMediaCues } from '@zyphonia/music-engine'
 
 const id = z.string().min(1).max(180)
 const timestamp = z.iso.datetime()
@@ -56,6 +56,17 @@ function uniqueIds(records: { id: string }[]) {
   return new Set(records.map(record => record.id)).size === records.length
 }
 
+export const timelineSchema = z.object({
+  id,
+  source: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('local'), recordingId: id }),
+    z.object({ kind: z.literal('youtube'), videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/) }),
+  ]),
+  cues: z.array(z.object({ chord: z.number(), seconds: z.number() })).max(128)
+    .refine(cues => validMediaCues(cues, 128)),
+})
+export type MediaTimeline = z.infer<typeof timelineSchema>
+
 const backupSchema = z.object({
   format: z.literal('zyphonia-backup'),
   version: z.literal(1),
@@ -63,6 +74,7 @@ const backupSchema = z.object({
   settings: preferences,
   songs: z.array(songSchema).refine(uniqueIds),
   attempts: z.array(attempt).refine(uniqueIds),
+  timelines: z.array(timelineSchema).refine(uniqueIds).optional(),
 })
 
 export type LocalBackup = z.infer<typeof backupSchema>

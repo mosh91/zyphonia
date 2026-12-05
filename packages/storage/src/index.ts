@@ -1,9 +1,9 @@
 import Dexie, { liveQuery, type EntityTable } from 'dexie'
 import { isKeyboardRange, type KeyboardRange, type NoteNames } from '@zyphonia/music-engine'
 
-import type { LocalBackup, LocalSong, PlanPreferences } from './backup'
+import type { LocalBackup, LocalSong, MediaTimeline, PlanPreferences } from './backup'
 
-export type { LocalBackup, LocalSong } from './backup'
+export type { LocalBackup, LocalSong, MediaTimeline } from './backup'
 export { maxBackupBytes } from './backup-limit'
 
 export async function readBackup(text: string) {
@@ -54,12 +54,14 @@ export class LocalStore extends Dexie {
 
   songs!: EntityTable<LocalSong, 'id'>
   audioLibrary!: EntityTable<LocalRecording, 'id'>
+  timelines!: EntityTable<MediaTimeline, 'id'>
 
   constructor(name = 'zyphonia') {
     super(name)
     this.version(1).stores({ settings: 'key', attempts: 'id, [exerciseId+version+createdAt]' })
     this.version(2).stores({ songs: 'id, createdAt' })
     this.version(3).stores({ audioLibrary: 'id, createdAt' })
+    this.version(4).stores({ timelines: 'id' })
   }
 
   async loadSettings(): Promise<Settings> {
@@ -101,16 +103,16 @@ export class LocalStore extends Dexie {
 
   async exportBackup() {
     const { makeBackup } = await import('./backup')
-    return this.transaction('r', this.settings, this.songs, this.attempts, async () => {
-      const [settings, songs, attempts] = await Promise.all([
-        this.loadSettings(), this.songs.toArray(), this.attempts.toArray(),
+    return this.transaction('r', this.settings, this.songs, this.attempts, this.timelines, async () => {
+      const [settings, songs, attempts, timelines] = await Promise.all([
+        this.loadSettings(), this.songs.toArray(), this.attempts.toArray(), this.timelines.toArray(),
       ])
-      return makeBackup({ settings, songs, attempts })
+      return makeBackup({ settings, songs, attempts, timelines })
     })
   }
 
   restoreBackup(backup: LocalBackup) {
-    return this.transaction('rw', this.settings, this.songs, this.attempts, async () => {
+    return this.transaction('rw', this.settings, this.songs, this.attempts, this.timelines, async () => {
       const { midiId, timingOffsetMs, plan } = await this.loadSettings()
       const settings = { ...backup.settings, midiId, timingOffsetMs, plan: backup.settings.plan ?? plan }
       const [songs, attempts] = await Promise.all([
@@ -119,6 +121,9 @@ export class LocalStore extends Dexie {
       ])
       await this.songs.bulkAdd(backup.songs.filter((_, index) => !songs[index]))
       await this.attempts.bulkAdd(backup.attempts.filter((_, index) => !attempts[index]))
+      const timelines = backup.timelines ?? []
+      const existing = await this.timelines.bulkGet(timelines.map(item => item.id))
+      await this.timelines.bulkAdd(timelines.filter((_, index) => !existing[index]))
       await this.saveSettings(settings)
       return settings
     })

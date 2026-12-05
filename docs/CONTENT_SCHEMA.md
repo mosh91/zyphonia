@@ -33,3 +33,7 @@ The reader follows [MusicXML 4.0 partwise score structure and note timing](https
 The audio library accepts MP3 and RIFF/WAVE files up to 50 MiB each. It checks the file signature and asks the browser to load metadata before saving. The browser must report a finite positive duration for the selected encoding. Recognizing a header does not guarantee that a browser can play the whole file.
 
 Playback uses a local browser media URL. The player supports seeking and speed changes from 0.5× to 1.5× with the browser's pitch preservation. Users can download the original bytes or remove a recording from the library. See the [HTML media specification](https://html.spec.whatwg.org/multipage/media.html).
+
+## M2 chord-chart media markers
+
+Chord markers refer to the full chart in the original key. Each chord can have one timestamp. Markers must increase with chord order and fit the recording duration. Local markers can use fractional seconds and support current-time capture. YouTube markers use whole seconds and cue the official embedded player near the specified time. The player seeks to a nearby keyframe. Live chord tracking is available with local audio. See [YouTube embedded player parameters](https://developers.google.com/youtube/player_parameters#start).

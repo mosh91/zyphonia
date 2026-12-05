@@ -73,3 +73,11 @@ Unit fixtures cover named parts, chord onsets, multi-voice cursor changes, tie c
 ## M2 local audio checks
 
 Unit tests validate MP3 and WAV signature handling. The Docker browser test uses a generated WAV to cover rejecting a damaged file, saving and reopening a valid recording, seeking, speed changes, stopping audio, downloading the original bytes and confirmed removal. The player is checked with axe at mobile width. Physical audio output remains unverified.
+
+## M2 media marker checks
+
+Unit tests cover cue ordering, seek boundaries, YouTube links and backup validation. Docker Chromium tests attach local audio, persist and reload a cue, check its seek time, reject out-of-order cues, and run axe at mobile width. The YouTube test intercepts the iframe request to verify that it is only sent after a user action and contains the intended start time. Live YouTube playback and physical audio output remain manual and unverified.
+
+## M2 classical excerpt checks
+
+Unit tests verify the playable pitch sequences and written measure lengths. Docker browser checks render all three excerpts with their source links, follow the active staff note through Für Elise on mobile, and verify that the result reopens from spaced reviews. The practice screen runs through axe at mobile width.
