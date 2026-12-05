@@ -45,6 +45,9 @@ export function Piano({ range, names, target = [], exerciseRange = false }: Prop
       strip.scrollLeft += offset - strip.clientWidth / 4
     }
 
+  }, [anchor, range.low, range.high, stripWidth])
+
+  useEffect(() => {
     const clearInputs = () => {
       computer.current.clear()
       pointers.current.clear()
@@ -61,9 +64,9 @@ export function Piano({ range, names, target = [], exerciseRange = false }: Prop
     }
   }, [anchor, range.low, range.high])
 
-  function press(note: number, source: 'virtual' | 'computer') {
+  function press(note: number, source: 'virtual' | 'computer', timestampMs: number) {
     void session.audio.unlock()
-    session.play(note, 92, source)
+    session.play(note, 92, source, timestampMs)
   }
 
   function releaseComputer() {
@@ -87,11 +90,11 @@ export function Piano({ range, names, target = [], exerciseRange = false }: Prop
     event.preventDefault()
     if (event.repeat || computer.current.has(event.code)) return
     if (latching && accessibleKey(event.key)) {
-      toggleNote(pitch)
+      toggleNote(pitch, event.timeStamp)
       return
     }
     computer.current.set(event.code, pitch)
-    press(pitch, 'computer')
+    press(pitch, 'computer', event.timeStamp)
   }
 
   function handleUp(event: KeyboardEvent<SVGGElement>) {
@@ -102,11 +105,11 @@ export function Piano({ range, names, target = [], exerciseRange = false }: Prop
     session.play(pitch, 0, 'computer')
   }
 
-  function toggleNote(note: number) {
+  function toggleNote(note: number, timestampMs: number) {
     if (latched.current.delete(note)) session.play(note, 0, 'virtual')
     else {
       latched.current.add(note)
-      press(note, 'virtual')
+      press(note, 'virtual', timestampMs)
     }
   }
 
@@ -185,15 +188,15 @@ export function Piano({ range, names, target = [], exerciseRange = false }: Prop
                   if (latching) return
                   event.currentTarget.setPointerCapture(event.pointerId)
                   pointers.current.set(event.pointerId, key.note)
-                  press(key.note, 'virtual')
+                  press(key.note, 'virtual', event.timeStamp)
                 }}
                 onPointerUp={event => stopPointer(event.pointerId)}
                 onPointerCancel={event => stopPointer(event.pointerId)}
                 onLostPointerCapture={event => stopPointer(event.pointerId)}
                 onClick={event => {
-                  if (latching) toggleNote(key.note)
+                  if (latching) toggleNote(key.note, event.timeStamp)
                   else if (event.detail === 0) {
-                    press(key.note, 'virtual')
+                    press(key.note, 'virtual', event.timeStamp)
                     const timer = window.setTimeout(() => {
                       pulses.current.delete(timer)
                       session.play(key.note, 0, 'virtual')

@@ -84,7 +84,7 @@ describe('Note routing', () => {
     router.receive(attack())
     router.receive(release())
     router.receive(attack(64))
-    expect(listener).toHaveBeenLastCalledWith(64, new Set([64]))
+    expect(listener).toHaveBeenLastCalledWith(64, new Set([64]), origin.timestampMs)
     unsubscribe()
     router.receive(attack(67))
     expect(listener).toHaveBeenCalledTimes(2)

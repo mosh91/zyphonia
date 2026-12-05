@@ -42,7 +42,9 @@ export function Lessons({ lesson, ...environment }: PracticeEnvironment & { less
       <ul className="learn-list">{lessons.map(item => <li key={item.id}>
         <NavLink to={item.path} end>{t(item.title)}</NavLink>
         <p>{t(item.description)}</p>
-      </li>)}</ul>
+      </li>)}<li><NavLink to="/learn/timed">{t('timedTitle')}</NavLink>
+        <p>{t('rollSequence', { notes: noteExercise.steps.map(([pitch]) => noteName(pitch, environment.names)).join(' · ') })}</p>
+      </li></ul>
       <Link className="text-action" to="/learn/diagnostic">{t('diagnostic')}</Link>
     </section>
   </>

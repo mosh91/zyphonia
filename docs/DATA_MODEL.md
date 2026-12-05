@@ -13,3 +13,7 @@ Dexie schema version 1 uses two stores. `settings` has a single `preferences` re
 Dexie schema version 2 adds the `songs` store with stable ID, title, creation time and original chart source. Version 1 settings and attempts are retained. Song attempts identify the song and transposition so scores for different transpositions do not collide. Repeating a selected section does not record a full-song attempt.
 
 The JSON backup includes preferences, imported charts and completed attempts. Built-in charts ship with the app. Device identifiers, live practice position and audio are outside the format. The app validates the version and contents before showing a preview. Restore applies preferences and adds song and attempt IDs that are absent in the destination, in one transaction. Existing records with the same ID stay in place. A backup is limited to 16 MiB.
+
+## M2 timing
+
+Preferences include a signed timing offset in milliseconds, defaulting to zero for existing profiles. Like the MIDI input identifier, calibration stays with the device when restoring a portable backup. Completed timed attempts use separate exercise IDs for each tempo, with the version identifying the scoring policy. The backup includes their overall score and error count. Per-beat feedback is shown for the current take. Stopped takes and calibration runs do not create attempts.

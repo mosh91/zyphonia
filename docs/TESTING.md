@@ -47,3 +47,9 @@ If Chrome denies MIDI permission, allow it for the local site in its site settin
 ## M1 checks
 
 The Docker browser suite covers importing and transposing a chart, finishing the song with the virtual piano, looping a chord, starting and silencing the metronome, drawing treble notation, switching chord inversion, opening the starter hymns in Spanish, and restoring a backup in a fresh browser profile. It also exercises the version 1 to 2 database migration with an existing result and preferences. The suite includes axe checks. Physical MIDI, real-world latency and external audio output remain in the manual M0 procedure.
+
+## M2 timed practice checks
+
+The timing tests exercise early, late, wrong, extra and missing attacks, matching boundaries and calibration with duplicate or insufficient taps. Docker browser tests cover a five-note take, a result after reload, panic, hardware-only calibration, and the Spanish piano roll at mobile width with reduced motion and axe, and a count-in that keeps the five touch targets and stop control visible after resizing.
+
+Physical timing remains unverified. With the Casio connected, open **Learn → Play on the beat**, calibrate using the Casio and the chosen output, then play the exercise at two tempos. Compare the click, visual cue and per-note feedback. Disconnect during a take and confirm that the incomplete take has no saved score. Record the device, audio route, browser, measured offset and observations alongside the M0 hardware results.

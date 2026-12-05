@@ -371,3 +371,19 @@ input[aria-invalid="true"] { border-color: var(--error); }
   .learn-nav a { font-size: 0.82rem; }
   .music-controls > label { min-width: 85px; max-width: 100%; }
 }
+
+.timed-roll { margin-block: 10px 14px; }
+.timed-roll canvas { display: block; width: 100%; height: 142px; padding: 0; background: var(--midnight); border-radius: 6px; }
+.timed-roll figcaption, .timed-result li, .timed-result p { font-size: 0.85rem; }
+.timed-roll figcaption { margin-top: 6px; color: var(--muted); }
+.practice-tools .music-actions { margin-top: 8px; }
+.timed-cue { font-variant-numeric: tabular-nums; font-weight: 600; }
+.timed-result { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.timed-result ol { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-block: 6px; }
+
+@media (max-width: 700px) {
+  .timed-workspace[data-running="true"] .practice { scroll-margin-top: 70px; margin-bottom: 10px; }
+  .timed-workspace[data-running="true"] .timed-roll canvas { height: 100px; }
+  .timed-workspace[data-running="true"] :is(.practice-tools, .timed-controls label) { display: none; }
+  .timed-workspace[data-running="true"] .timed-controls { align-items: center; margin-bottom: 0; }
+}

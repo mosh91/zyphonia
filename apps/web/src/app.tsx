@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { defaults, type LocalBackup } from '@zyphonia/storage'
+import { TimedPractice } from './components/timed-practice'
 import { Piano } from './components/piano'
 import { Backup } from './components/backup'
 import { ChordExplorer, Diagnostic, LearnNavigation, Lessons } from './components/learn'
@@ -224,6 +225,7 @@ export function App() {
             <Route path="/learn" element={<Lessons lesson="chord" {...environment} />} />
             <Route path="/learn/keyboard" element={<Lessons lesson="keyboard" {...environment} />} />
             <Route path="/learn/reading" element={<Lessons lesson="reading" {...environment} />} />
+            <Route path="/learn/timed" element={<TimedPractice key={reset} {...environment} ready={loaded && !restoring && audio !== 'unlocking'} update={update} />} />
             <Route path="/learn/diagnostic" element={<Diagnostic names={names} />} />
             <Route path="/learn/chords" element={<ChordExplorer {...environment} />} />
             <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />

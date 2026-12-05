@@ -25,3 +25,7 @@ Start M1 with Amazing Grace, Holy, Holy, Holy and A Mighty Fortress Is Our God, 
 ## ADR-010 · Notation and local backup
 
 Use a lazy-loaded VexFlow treble staff with a text equivalent for the reading lesson. Use Zod to validate the versioned local backup and bound chart records. Restore updates preferences and merges missing song and attempt IDs atomically, while keeping the current device's MIDI preference.
+
+## ADR-011 · Clock and scoring for the first timed lesson
+
+Use the same Web Audio clock for click scheduling, the four-beat count-in, the piano roll and note matching. The input router passes the original event timestamp so delayed event delivery can be mapped back onto the audio clock. In hardware-only mode the transport runs silently and the learner can use the visual beat cues. An interrupted take is discarded. Store one tap-calibrated offset per browser profile for this slice. The [learning engine](LEARNING_ENGINE.md#m2-timed-keyboard-exercise) describes the timing windows and score.

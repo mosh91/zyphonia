@@ -51,3 +51,5 @@ export const noteExercise = {
 export const readingExercise = {
   id: 'treble-reading', version: 1, steps: [[64], [67], [71], [74]],
 } as const satisfies PatientExercise
+
+export * from './timed'

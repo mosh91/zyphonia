@@ -11,7 +11,7 @@ export class ToneOutput implements AudioOutput {
   private volume?: Volume
   private limiter?: Limiter
   private context?: ReturnType<typeof getContext>
-  private metronome?: { timer: ReturnType<typeof setInterval>; synth: Synth }
+  private metronome?: { timer: ReturnType<typeof setInterval>; synth?: Synth }
   private metronomeVersion = 0
   private enabled = true
   private state: AudioState = 'locked'
@@ -55,17 +55,33 @@ export class ToneOutput implements AudioOutput {
     }
   }
 
-  async startMetronome(bpm: number) {
+  clockMs = () => immediate() * 1000
+  clockRunning = () => getContext().state === 'running'
+
+  // DOM input timestamps use performance time. Sample the two clocks at dispatch.
+  inputClockMs(timestampMs: number) {
+    return this.clockMs() + (timestampMs - performance.now())
+  }
+
+  async startMetronome(bpm: number, options?: { beats: number; silent: boolean }) {
     if (!Number.isInteger(bpm) || bpm < 40 || bpm > 220 || this.metronome) return
     const version = ++this.metronomeVersion
-    await this.unlock()
-    if (version !== this.metronomeVersion || !this.enabled || this.state !== 'ready' || !this.volume) return
-    const synth = new Synth({
+    const silent = options?.silent === true
+    if (silent) {
+      await start()
+      if (getContext().state !== 'running') return
+    } else {
+      await this.unlock()
+      if (!this.enabled || this.state !== 'ready' || !this.volume) return
+    }
+    if (version !== this.metronomeVersion) return
+    const synth = silent ? undefined : new Synth({
       oscillator: { type: 'sine' },
       envelope: { attack: 0.001, decay: 0.02, sustain: 0.05, release: 0.02 },
-    }).connect(this.volume)
+    }).connect(this.volume!)
     let beat = 0
-    let next = immediate() + 0.025
+    const origin = immediate() + (options ? 0.15 : 0.025)
+    let next = origin
     const seconds = 60 / bpm
     const schedule = () => {
       const now = immediate()
@@ -74,8 +90,8 @@ export class ToneOutput implements AudioOutput {
         next += missed * seconds
         beat += missed
       }
-      while (next < now + 0.12) {
-        synth.triggerAttackRelease(beat % 4 === 0 ? 1450 : 950, 0.045, next, 0.55)
+      while (next < now + 0.12 && beat < (options?.beats ?? Infinity)) {
+        synth?.triggerAttackRelease(beat % 4 === 0 ? 1450 : 950, 0.045, next, 0.55)
         beat++
         next += seconds
       }
@@ -83,13 +99,14 @@ export class ToneOutput implements AudioOutput {
     schedule()
     this.metronome = { synth, timer: setInterval(schedule, 25) }
     this.notify()
+    return origin * 1000
   }
 
   stopMetronome() {
     this.metronomeVersion++
     if (!this.metronome) return
     clearInterval(this.metronome.timer)
-    this.metronome.synth.dispose()
+    this.metronome.synth?.dispose()
     this.metronome = undefined
     this.notify()
   }

@@ -10,3 +10,9 @@ Acceptance: deterministic scoring with fixed clocks, explicit feedback, optional
 Learn offers a five-note keyboard lesson, the major-triad exercise and a treble-staff reading lesson. A three-question optional check suggests the first lesson that matches an incorrect answer. Every lesson remains directly accessible.
 
 The chord explorer shows a root, chord type and inversion on the piano. Song practice converts each chart chord to a reproducible MIDI voicing. Players can transpose a chart or repeat a range of chord steps. The metronome schedules a four-beat click against the audio clock, independent of patient-mode progression.
+
+## M2 timed keyboard exercise
+
+The five ascending quarter notes use a four-beat count-in at 60, 80, 100 or 120 BPM. Each note-on belongs to the nearest target beat within half a beat. The first attack claims the beat. A matching pitch within 110 ms scores a hit. Other attacks on that beat count as extras. The result labels early, late, wrong and missed notes individually. The percentage is on-time correct notes divided by the number of targets plus extras. Duration, dynamics and sustain have no weight in this exercise. The tolerance is provisional pending musician and hardware testing.
+
+Calibration estimates a signed input offset from taps along with eight quarter notes at 80 BPM after a four-beat count-in. The median uses the first tap within 250 ms of each beat and requires at least four distinct beats. A failed calibration retains the previous value. Scoring subtracts the offset from each incoming onset. Recalibrate after changing the input device or audio output.

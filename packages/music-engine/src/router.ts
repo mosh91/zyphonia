@@ -14,7 +14,7 @@ export type MusicSnapshot = { notes: NoteState[]; sustain: boolean }
 export class MusicRouter {
   private channels = new Map<string, Channel>()
   private listeners = new Set<() => void>()
-  private noteListeners = new Set<(note: number, held: ReadonlySet<number>) => void>()
+  private noteListeners = new Set<(note: number, held: ReadonlySet<number>, timestampMs: number) => void>()
 
   constructor(private readonly audio: AudioOutput) {}
 
@@ -56,7 +56,7 @@ export class MusicRouter {
       this.commit(key, channel)
       if (this.noteListeners.size > 0) {
         const held = new Set(this.snapshot().notes.filter(note => note.held).map(note => note.note))
-        for (const listener of this.noteListeners) listener(event.note, held)
+        for (const listener of this.noteListeners) listener(event.note, held, event.timestampMs)
       }
     } else if (press && press.count > 0) {
       press.count--
@@ -101,7 +101,7 @@ export class MusicRouter {
     return () => { this.listeners.delete(listener) }
   }
 
-  onAttack(listener: (note: number, held: ReadonlySet<number>) => void) {
+  onAttack(listener: (note: number, held: ReadonlySet<number>, timestampMs: number) => void) {
     this.noteListeners.add(listener)
     return () => { this.noteListeners.delete(listener) }
   }

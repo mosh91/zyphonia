@@ -11,10 +11,10 @@ const midi = new WebMidiInput(navigator.requestMIDIAccess?.bind(navigator), wind
   }, id => router.flushSource('midi', id))
 const store = new LocalStore()
 
-function play(note: number, velocity: number, source: Exclude<NoteSource, 'midi'>) {
+function play(note: number, velocity: number, source: Exclude<NoteSource, 'midi'>, timestampMs = performance.now()) {
   router.receive({
     type: velocity > 0 ? 'noteOn' : 'noteOff', note, velocity, source, sourceId: source,
-    channel: 1, timestampMs: performance.now(),
+    channel: 1, timestampMs,
   })
 }
 

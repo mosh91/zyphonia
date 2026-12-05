@@ -1,0 +1,31 @@
+export const enTimed = {
+  timedTitle: 'Play on the beat', timedIntro: 'Count four beats, then play one note on each click. In keyboard-only sound mode, follow the beat numbers on screen.',
+  pianoRoll: 'Piano roll', rollSequence: 'One note per beat · {{notes}}',
+  startTimed: 'Start timed practice', stopTake: 'Stop practice', timedGetReady: 'Get ready',
+  timedCount: 'Count in · {{beat}} of 4', timedCue: 'Beat {{beat}} · {{note}}',
+  timingCalibration: 'Timing calibration ({{offset}} ms)', startCalibration: 'Calibrate timing',
+  calibrationHelp: 'After the four-beat count-in, tap any piano key on each of the eight beats. Use the same input and sound output you use for practice.',
+  calibrationTap: 'Tap · {{beat}} of 8', resetCalibration: 'Reset offset',
+  calibrationRetry: 'Too few taps near a beat. Start calibration again and tap along with the beat.',
+  calibrationDone: 'Calibration complete. The timing offset applies to your next practice.',
+  timedClockError: 'The practice clock could not start. Check your sound settings and try again.',
+  timedInterrupted: 'Practice stopped. Start a new take when you’re ready.',
+  timedScore: '{{accuracy}}% on pitch and on time', lastTimed: 'Last take at {{bpm}} BPM · {{accuracy}}% on pitch and on time',
+  early: 'Early', late: 'Late', wrongPitch: 'Wrong note', missed: 'Missed', onTime: 'On time', extraNotes: 'Extra notes · {{count}}',
+} as const
+
+export const esTimed: Record<keyof typeof enTimed, string> = {
+  timedTitle: 'Toca al pulso', timedIntro: 'Cuenta cuatro pulsos y toca una nota con cada clic. Si usas solo el sonido del teclado, sigue los números en pantalla.',
+  pianoRoll: 'Rollo de piano', rollSequence: 'Una nota por pulso · {{notes}}',
+  startTimed: 'Iniciar práctica a tempo', stopTake: 'Detener práctica', timedGetReady: 'Prepárate',
+  timedCount: 'Cuenta de entrada · {{beat}} de 4', timedCue: 'Pulso {{beat}} · {{note}}',
+  timingCalibration: 'Calibración del pulso ({{offset}} ms)', startCalibration: 'Calibrar el pulso',
+  calibrationHelp: 'Después de los cuatro pulsos de entrada, toca cualquier tecla en cada uno de los ocho pulsos. Usa la misma entrada y salida de sonido que usas para practicar.',
+  calibrationTap: 'Toca · {{beat}} de 8', resetCalibration: 'Restablecer el ajuste',
+  calibrationRetry: 'Faltaron pulsaciones cerca del pulso. Vuelve a calibrar y toca siguiendo el pulso.',
+  calibrationDone: 'Calibración completa. El ajuste se aplicará en tu próxima práctica.',
+  timedClockError: 'No se pudo iniciar el reloj de práctica. Revisa los ajustes de sonido y vuelve a intentarlo.',
+  timedInterrupted: 'La práctica se detuvo. Puedes iniciar una nueva toma.',
+  timedScore: '{{accuracy}}% de notas correctas a tiempo', lastTimed: 'Última toma a {{bpm}} BPM · {{accuracy}}% de notas correctas a tiempo',
+  early: 'Adelantada', late: 'Atrasada', wrongPitch: 'Nota incorrecta', missed: 'Omitida', onTime: 'A tiempo', extraNotes: 'Notas adicionales · {{count}}',
+}

@@ -17,6 +17,7 @@ export type Settings = {
   names: 'language' | NoteNames
   range: KeyboardRange
   audio: 'software' | 'hardware' | 'both'
+  timingOffsetMs: number
   midiId: string
 }
 
@@ -31,7 +32,7 @@ export type Attempt = {
 
 export const defaults: Settings = {
   language: 'system', theme: 'system', names: 'language',
-  range: { low: 48, high: 72 }, audio: 'software', midiId: '',
+  range: { low: 48, high: 72 }, audio: 'software', midiId: '', timingOffsetMs: 0,
 }
 
 export class LocalStore extends Dexie {
@@ -83,8 +84,8 @@ export class LocalStore extends Dexie {
 
   restoreBackup(backup: LocalBackup) {
     return this.transaction('rw', this.settings, this.songs, this.attempts, async () => {
-      const { midiId } = await this.loadSettings()
-      const settings = { ...backup.settings, midiId }
+      const { midiId, timingOffsetMs } = await this.loadSettings()
+      const settings = { ...backup.settings, midiId, timingOffsetMs }
       const [songs, attempts] = await Promise.all([
         this.songs.bulkGet(backup.songs.map(song => song.id)),
         this.attempts.bulkGet(backup.attempts.map(attempt => attempt.id)),

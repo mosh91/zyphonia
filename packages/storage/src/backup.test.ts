@@ -8,6 +8,7 @@ it('round-trips preferences, songs and attempts without the MIDI device identifi
   const data = makeBackup({ settings: { ...defaults, midiId: 'private-device' } as typeof defaults, songs: [song], attempts: [] })
   expect(readBackup(JSON.stringify(data))).toEqual(data)
   expect(data.settings).not.toHaveProperty('midiId')
+  expect(data.settings).not.toHaveProperty('timingOffsetMs')
 })
 
 it('rejects malformed data, unsupported versions, invalid songs and duplicate IDs', () => {

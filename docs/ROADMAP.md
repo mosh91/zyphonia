@@ -34,9 +34,17 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 
 ## M2 · Add timed and offline practice
 
-- [ ] Add timed evaluation, calibration and piano roll.
+### Timed practice and review
+
+- [x] Play the five-note keyboard lesson against a steady beat with a count-in, per-note timing feedback and a locally saved score for each tempo.
+- [x] Calibrate input timing with taps and retain the offset on the current device.
+- [x] Follow the lesson on a piano roll with beat numbers, note names and a text equivalent.
 - [ ] Add spaced reviews and a practice planner.
-- [ ] Import MIDI, ABC, MusicXML and local audio. Support manual sync with local media and official YouTube embeds.
+
+### Repertoire, offline access and Studio
+
+- [ ] Import MIDI, ABC, MusicXML and local audio.
+- [ ] Support manual sync with local media and official YouTube embeds.
 - [ ] Prepare score-led practice for Para Elisa, Preludio en Do mayor BWV 846, and Sonata para piano en Do mayor K. 545.
 - [ ] Offer a licensed public catalog and managed offline downloads.
 - [ ] Add instrument manifests and MIDI recording.
