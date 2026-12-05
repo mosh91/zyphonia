@@ -34,3 +34,10 @@ it('preserves the original MIDI source in a backup and rejects damaged MIDI', ()
   expect(readBackup(JSON.stringify(backup))?.songs).toEqual([midi])
   expect(readBackup(JSON.stringify({ ...backup, songs: [{ ...midi, source: midi.source.slice(0, -2) }] }))).toBeUndefined()
 })
+
+it('preserves imported ABC text and rejects ABC with unsupported notation', () => {
+  const abc = { ...song, abc: true as const, source: 'X:1\nT:Test\nK:G\nG A B |]' }
+  const backup = makeBackup({ settings: defaults, songs: [abc], attempts: [] })
+  expect(readBackup(JSON.stringify(backup))?.songs).toEqual([abc])
+  expect(readBackup(JSON.stringify({ ...backup, songs: [{ ...abc, source: 'K:G\n|: G A B :|' }] }))).toBeUndefined()
+})

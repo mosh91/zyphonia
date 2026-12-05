@@ -1,4 +1,12 @@
 export const enMidiFile = {
+  importAbc: 'Import ABC', abcFile: 'Choose an ABC file', abcUntitled: 'Untitled ABC',
+  abcFileHelp: 'Choose a single tune in a .abc file with one voice and a major or minor key.',
+  saveAbc: 'Save ABC and practice', abcFile_tooLarge: 'Choose a tune with up to 32,768 characters and 4,096 steps.',
+  abcFile_invalid: 'This ABC file could not be read. Check that the tune has a key field (K:).',
+  abcFile_unsupported: 'This tune uses unsupported ABC notation. Try a single voice with simple notes, rests and chords.',
+  abcFile_noNotes: 'No playable notes were found in this ABC tune.',
+  abcPracticeIntro: 'Play the notes in order at your own pace. Play the notes in a chord together.',
+  abcReviewTitle: '{{title}} · Section {{section}}',
   importMidi: 'Import MIDI', midiFile: 'Choose a MIDI file', midiUntitled: 'Untitled MIDI',
   midiFileHelp: 'Choose a Standard MIDI File of 512 KiB or less to practice a pitched track. The file stays on this device.',
   saveMidi: 'Save MIDI and practice',
@@ -13,6 +21,14 @@ export const enMidiFile = {
 } as const
 
 export const esMidiFile: Record<keyof typeof enMidiFile, string> = {
+  importAbc: 'Importar ABC', abcFile: 'Elegir archivo ABC', abcUntitled: 'ABC sin título',
+  abcFileHelp: 'Elige una pieza en un archivo .abc con una sola voz y una tonalidad mayor o menor.',
+  saveAbc: 'Guardar ABC y practicar', abcFile_tooLarge: 'Elige una pieza de hasta 32,768 caracteres y 4,096 pasos.',
+  abcFile_invalid: 'No se pudo leer el archivo ABC. Comprueba que la pieza tenga un campo de tonalidad (K:).',
+  abcFile_unsupported: 'La pieza usa notación ABC no admitida. Prueba con una sola voz y notas, silencios y acordes sencillos.',
+  abcFile_noNotes: 'No se encontraron notas que se puedan practicar.',
+  abcPracticeIntro: 'Toca las notas en orden a tu ritmo. Toca juntas las notas de cada acorde.',
+  abcReviewTitle: '{{title}} · Sección {{section}}',
   importMidi: 'Importar MIDI', midiFile: 'Elegir archivo MIDI', midiUntitled: 'MIDI sin título',
   midiFileHelp: 'Elige un archivo MIDI estándar de hasta 512 KiB para practicar una pista melódica. El archivo queda en este dispositivo.',
   saveMidi: 'Guardar MIDI y practicar',

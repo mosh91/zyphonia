@@ -27,3 +27,7 @@ Review dates and daily completion are computed from supported, version-matched a
 ## M2 local MIDI
 
 MIDI entries share the songs store and have a MIDI discriminator. Their source field stores the original file as hexadecimal text. Current backups preserve these entries and validate them before restoring. Backups without MIDI entries remain compatible with earlier readers. Editions with MIDI import are required to restore backups containing MIDI entries. Completed MIDI sections use an exercise ID with the song ID, track and section, so a review can reopen the same material.
+
+## M2 local ABC
+
+ABC songs store the original text in the songs store with an ABC discriminator. The current backup reader revalidates the text before restoring it. ABC attempts identify the song and practice section so that spaced reviews reopen the original section.

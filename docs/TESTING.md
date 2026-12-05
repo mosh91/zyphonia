@@ -61,3 +61,7 @@ The unit suite covers minute allocation for every session length and emphasis, t
 ## M2 local MIDI checks
 
 Unit fixtures cover running status, percussion, simultaneous attacks, truncated tracks, invalid lengths and unsupported files. The Docker browser suite rejects a damaged import, saves and rehearses a valid local melody, then reopens the saved section through spaced reviews.
+
+## M2 local ABC checks
+
+Unit fixtures verify octave marks, major and minor key signatures, measure accidentals, rests, chords, unsupported syntax and backup validation. Docker browser checks reject an unsupported tune, import a playable tune, complete it with the virtual piano and reopen the saved result through spaced reviews.

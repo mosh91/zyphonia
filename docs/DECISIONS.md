@@ -37,3 +37,7 @@ Use the local attempt history as the source for spaced review dates and daily pr
 ## ADR-013 · Import MIDI pitches for patient practice
 
 Use a bounded Standard MIDI File reader for the import slice. The current practice flow needs track identity, note-on pitch and tick order. It preserves the original bytes so later playback and score work can read duration, tempo and other supported events from the source. There is no added runtime dependency for this reader.
+
+## ADR-014 · Import a single ABC tune for patient practice
+
+Read a bounded subset of ABC to derive pitches for the same practice component used by local MIDI. Preserve the original tune in IndexedDB and backups. Reject unsupported syntax that could change which notes the learner practices. Full notation rendering and playback can use the preserved source when those features are added.

@@ -15,3 +15,9 @@ Starter charts contain chord changes for one verse. They use simplified voicings
 The reader accepts format 0 and 1 Standard MIDI Files with positive ticks-per-quarter timing, up to 64 tracks, 512 KiB and 4,096 distinct pitched onsets per track. Track numbers follow the file. Channel 10 percussion and zero-velocity note-ons are excluded from practice. Simultaneous pitched attacks within a track form one step, with duplicate pitches collapsed. Tracks with chords wider than ten notes are unavailable for practice. Each playable track is divided into sections of up to 32 steps.
 
 The importer preserves the original file. Patient practice uses pitch and onset order. Playback, duration scoring, timbre, tempo changes and cross-track synchronization are outside this slice. The binary reader validates track boundaries, event lengths and running status. It skips metadata and system-exclusive payloads without executing or sending them. See the [International MIDI Association format specification](https://midimusic.github.io/tech/midispec.html).
+
+## M2 ABC import
+
+The ABC reader accepts a single tune with one implicit voice and a `K:` field. It supports major or minor keys and `K:none`, octave marks, measure accidentals, notes, rests, simple bracketed chords and note lengths. It preserves the source and extracts ordered pitch groups for patient practice. The reader interprets accidentals across octaves until the next bar, following the [ABC 2.1 standard](https://abcnotation.com/wiki/abc%3Astandard%3Av2.1/#accidental_directives).
+
+The limit is 32,768 characters, 4,096 steps and ten notes per chord. Multiple tunes, voice declarations, ties, repeats, grace notes, tuplets, key changes and playback directives are rejected. Rests and lengths retain their place in the source. Patient practice only scores the pitches in order.

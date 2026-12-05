@@ -10,7 +10,7 @@ export function chartShift(value: string | null) {
 }
 
 export type Activity = { id: string; version: number; area: PracticeArea; title: string; path: string }
-export type PracticeHistory = { attempts: Attempt[]; songs: Pick<LocalSong, 'id' | 'title' | 'midi'>[] }
+export type PracticeHistory = { attempts: Attempt[]; songs: Pick<LocalSong, 'id' | 'title' | 'midi' | 'abc'>[] }
 
 export function practiceCatalog({ attempts, songs }: PracticeHistory, t: TFunction) {
   const activities = new Map<string, Activity>()
@@ -22,7 +22,7 @@ export function practiceCatalog({ attempts, songs }: PracticeHistory, t: TFuncti
     id: 'timed-keyboard-' + bpm, version: 1, area: 'technique',
     title: t('planTimedTitle', { bpm }), path: '/learn/timed?bpm=' + bpm,
   })
-  const titles = new Map(songs.filter(song => !song.midi).map(song => [song.id, song.title]))
+  const titles = new Map(songs.filter(song => !song.midi && !song.abc).map(song => [song.id, song.title]))
   for (const song of repertoire) titles.set(song.id, t(song.titleKey))
   function addSong(id: string, shift: number, title: string) {
     const query = new URLSearchParams({ song: id, shift: String(shift) })
@@ -38,17 +38,17 @@ export function practiceCatalog({ attempts, songs }: PracticeHistory, t: TFuncti
     const shift = chartShift(parts[2]!)
     if (title && String(shift) === parts[2]) addSong(parts[1]!, shift, title)
   }
-  const midiSongs = new Map(songs.filter(song => song.midi).map(song => [song.id, song.title]))
+  const noteSongs = new Map(songs.filter(song => song.midi || song.abc).map(song => [song.id, song]))
   for (const { exerciseId } of attempts) {
     if (activities.has(exerciseId)) continue
-    const parts = /^midi:([\s\S]+):(\d+):(\d+)$/.exec(exerciseId)
+    const parts = /^(midi|abc):([\s\S]+):(\d+):(\d+)$/.exec(exerciseId)
     if (!parts) continue
-    const [, id, track, section] = parts
-    const title = midiSongs.get(id!)
-    if (!title || Number(track) >= 64 || Number(section) >= 128) continue
+    const [, format, id, track, section] = parts
+    const song = noteSongs.get(id!)
+    if (!song || (format === 'abc' ? !song.abc || track !== '0' : !song.midi) || Number(track) >= 64 || Number(section) >= 128) continue
     const query = new URLSearchParams({ song: id!, track: track!, section: section! })
     add({ id: exerciseId, version: 1, area: 'repertoire', path: '/learn/songs?' + query,
-      title: t('midiReviewTitle', { title, track: Number(track) + 1, section: Number(section) + 1 }) })
+      title: t(format === 'abc' ? 'abcReviewTitle' : 'midiReviewTitle', { title: song.title, track: Number(track) + 1, section: Number(section) + 1 }) })
   }
   return activities
 }

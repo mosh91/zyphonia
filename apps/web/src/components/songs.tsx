@@ -7,7 +7,7 @@ import { practiceSection } from '@zyphonia/learning-engine'
 import type { LocalSong } from '@zyphonia/storage'
 import { session } from '../session'
 import { repertoire, type RepertoireChart } from '../repertoire'
-import { MidiImport, MidiSongPractice } from './midi-song'
+import { NoteSongImport, NoteSongPractice } from './note-song'
 import { Metronome } from './metronome'
 import { Practice, type PracticeEnvironment } from './practice'
 import { Button } from './ui/button'
@@ -98,7 +98,7 @@ export default function Songs(environment: PracticeEnvironment) {
     setSelected(undefined)
     if (requested) setQuery({})
   }
-  if (active && 'midi' in active && active.midi) return <MidiSongPractice key={active.id + query.toString()}
+  if (active && (('midi' in active && active.midi) || ('abc' in active && active.abc))) return <NoteSongPractice key={active.id + query.toString()}
     song={active} close={close} initialTrack={Number(query.get('track') ?? -1)} initialSection={Number(query.get('section') ?? 0)} {...environment} />
   if (active) return <SongPractice key={active.id + ':' + (selected ? 0 : chartShift(query.get('shift')))} song={active} initialShift={selected ? 0 : chartShift(query.get('shift'))}
     close={close} {...environment} />
@@ -164,10 +164,10 @@ export default function Songs(environment: PracticeEnvironment) {
         </form>}
       </section>
     </div>
-    <MidiImport onSave={song => {
+    {(['midi', 'abc'] as const).map(format => <NoteSongImport key={format} format={format} onSave={song => {
       setSongs(previous => [song, ...previous])
       setSelected(song)
-    }} />
+    }} />)}
   </>
 }
 

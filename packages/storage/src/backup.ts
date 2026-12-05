@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { maxBackupBytes } from './backup-limit'
-import { isKeyboardRange, maxMidiBytes, maxSongInput, parseSongChart, readMidiSource } from '@zyphonia/music-engine'
+import { isKeyboardRange, maxAbcSize, maxMidiBytes, maxSongInput, parseAbc, parseSongChart, readMidiSource } from '@zyphonia/music-engine'
 
 const id = z.string().min(1).max(180)
 const timestamp = z.iso.datetime()
@@ -10,10 +10,16 @@ const songIdentity = z.object({
 })
 export const songSchema = z.union([songIdentity.extend({
   midi: z.undefined().optional(),
+  abc: z.undefined().optional(),
   source: z.string().min(1).max(maxSongInput).refine(source => 'chart' in parseSongChart(source)),
 }), songIdentity.extend({
   midi: z.literal(true),
+  abc: z.undefined().optional(),
   source: z.string().max(maxMidiBytes * 2).refine(source => 'file' in readMidiSource(source)),
+}), songIdentity.extend({
+  abc: z.literal(true),
+  midi: z.undefined().optional(),
+  source: z.string().max(maxAbcSize).refine(source => 'steps' in parseAbc(source)),
 })])
 export type LocalSong = z.infer<typeof songSchema>
 

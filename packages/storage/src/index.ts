@@ -68,7 +68,7 @@ export class LocalStore extends Dexie {
   practiceHistory() {
     return liveQuery(() => this.transaction('r', this.attempts, this.songs, async () => ({
       attempts: await this.attempts.toArray(),
-      songs: (await this.songs.toArray()).map(({ id, title, midi }) => ({ id, title, midi })),
+      songs: (await this.songs.toArray()).map(({ id, title, midi, abc }) => ({ id, title, midi, abc })),
     })))
   }
 
