@@ -32,3 +32,22 @@ export function patientAccuracy(completedSteps: number, errors: number): number 
   const opportunities = completedSteps + errors
   return opportunities ? Math.round(100 * completedSteps / opportunities) : 0
 }
+
+export type PatientExercise = {
+  id: string
+  version: number
+  steps: readonly (readonly number[])[]
+}
+
+export function practiceSection(count: number, from: number, to: number) {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > count || from > to) return undefined
+  return { start: from - 1, end: to }
+}
+
+export const noteExercise = {
+  id: 'keyboard-fundamentals', version: 1, steps: [[60], [62], [64], [65], [67]],
+} as const satisfies PatientExercise
+
+export const readingExercise = {
+  id: 'treble-reading', version: 1, steps: [[64], [67], [71], [74]],
+} as const satisfies PatientExercise

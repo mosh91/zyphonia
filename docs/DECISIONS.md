@@ -17,3 +17,11 @@ Use a built-in four-step C-major exercise. Single-note steps require exact pitch
 ## ADR-008 · Docker Compose for local app tests
 
 Keep native pnpm available for routine development. Use Compose whenever a test starts or restarts Zyphonia. The `web` service provides Vite with hot reload at `http://localhost:5173`, so the host browser retains the same origin for MIDI permissions and IndexedDB. The on-demand `e2e` service provides its own Vite instance and a Chromium build matched to the workspace Playwright version. Both services use the same Node.js major version, pnpm version and workspace lockfile. Docker is scoped to local development and verification. The hosted app remains a static build.
+
+## ADR-009 · First repertoire and pitch-only rehearsal
+
+Start M1 with Amazing Grace, Holy, Holy, Holy and A Mighty Fortress Is Our God, using chord-only reductions of sourced public-domain settings. Queue Für Elise, the C-major prelude BWV 846 and the C-major sonata K. 545 for later classical repertoire. Keep user chart source in IndexedDB. Translate chord labels for the selected note naming system and derive voicings by transposition. Patient mode waits for the current held chord. A loop repeats a selected chord range without writing a full-song attempt. Tempo is a separate audio-clock metronome, with no timing score in M1.
+
+## ADR-010 · Notation and local backup
+
+Use a lazy-loaded VexFlow treble staff with a text equivalent for the reading lesson. Use Zod to validate the versioned local backup and bound chart records. Restore updates preferences and merges missing song and attempt IDs atomically, while keeping the current device's MIDI preference.

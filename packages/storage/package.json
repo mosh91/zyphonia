@@ -5,6 +5,7 @@
   "exports": "./src/index.ts",
   "dependencies": {
     "@zyphonia/music-engine": "workspace:*",
-    "dexie": "4.4.7"
+    "dexie": "4.4.7",
+    "zod": "4.6.7"
   }
 }

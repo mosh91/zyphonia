@@ -21,3 +21,7 @@ Music core contains pure domain plus interfaces; Web MIDI/Web Audio adapters bel
 - `packages/storage` persists preferences and attempt history in IndexedDB with Dexie.
 
 M0 uses native Web MIDI for input. The router calls the audio port synchronously. UI note and pedal updates are coalesced to browser animation frames. Timing for live synthesis uses the Web Audio clock. Tempo maps and transport scheduling are future work.
+
+## M1 workspace
+
+The music engine parses text and ChordPro charts, transposes chord symbols, and derives MIDI voicings. The learning engine evaluates those voicings through the same patient-mode rules as the built-in lessons. The browser schedules the metronome against the audio clock independently of scoring. Learn loads the song view and notation renderer on demand. IndexedDB stores original charts locally, and backup validation runs when a song is saved or a backup is opened.

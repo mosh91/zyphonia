@@ -1,14 +1,17 @@
 import { BookOpen, HardDrive, PanelLeftClose, PanelLeftOpen, Piano as PianoIcon, Settings as SettingsIcon, Square, Usb, Volume2 } from 'lucide-react'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { defaults } from '@zyphonia/storage'
+import { defaults, type LocalBackup } from '@zyphonia/storage'
 import { Piano } from './components/piano'
-import { Practice } from './components/practice'
+import { Backup } from './components/backup'
+import { ChordExplorer, Diagnostic, LearnNavigation, Lessons } from './components/learn'
 import { SettingsScreen, type UpdateSettings } from './components/settings'
 import { Button } from './components/ui/button'
 import { systemLanguage } from './i18n'
 import { session } from './session'
+
+const Songs = lazy(() => import('./components/songs'))
 
 const navigation = [
   { url: '/learn', key: 'learn', Icon: BookOpen },
@@ -29,6 +32,9 @@ export function App() {
   const { t, i18n } = useTranslation()
   const [settings, setSettings] = useState(defaults)
   const [loaded, setLoaded] = useState(false)
+  const [settingsRevision, setSettingsRevision] = useState(0)
+  const [restoring, setRestoring] = useState(false)
+  const restorePending = useRef(false)
   const [readError, setReadError] = useState(false)
   const [writeError, setWriteError] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -43,6 +49,7 @@ export function App() {
   const audio = useSyncExternalStore(session.audio.subscribe, session.audio.getSnapshot)
   const names = settings.names === 'language' ? (i18n.language === 'es' ? 'latin' : 'american') : settings.names
   const route = navigation.find(item => item.url === location.pathname) ?? navigation[0]
+  const environment = { settings, names, reset }
 
   useEffect(() => {
     let mounted = true
@@ -102,6 +109,7 @@ export function App() {
   }, [settings.theme])
 
   const update: UpdateSettings = patch => {
+    if (restorePending.current) return
     const next = { ...savedSettings.current, ...patch }
     savedSettings.current = next
     setSettings(next)
@@ -114,6 +122,24 @@ export function App() {
         setWriteError(true)
       }
     })
+  }
+
+  async function restoreBackup(backup: LocalBackup) {
+    restorePending.current = true
+    setRestoring(true)
+    try {
+      await pendingWrites.current
+      const next = await session.store.restoreBackup(backup)
+      savedSettings.current = next
+      session.audio.setEnabled(next.audio !== 'hardware')
+      setSettings(next)
+      setSettingsRevision(value => value + 1)
+      setReadError(false)
+      setWriteError(false)
+    } finally {
+      restorePending.current = false
+      setRestoring(false)
+    }
   }
 
   const activeMidi = midi.devices.find(device => device.id === midi.selected)
@@ -175,7 +201,7 @@ export function App() {
             {midi.devices.length > 0 && (
               <label className="midi-select">
                 <span className="sr-only">{t('midiInput')}</span>
-                <select value={midi.selected} onChange={event => {
+                <select disabled={restoring} value={midi.selected} onChange={event => {
                   const id = event.target.value
                   session.midi.select(id)
                   update({ midiId: id })
@@ -193,13 +219,22 @@ export function App() {
             <p role="alert">{t('storageWriteError')}</p>
             <Button variant="outline" size="sm" onClick={() => update({})}>{t('retrySettings')}</Button>
           </div>}
+          {location.pathname.startsWith('/learn') && <LearnNavigation />}
           <Routes>
-            <Route path="/learn" element={<Practice settings={settings} names={names} reset={reset} />} />
+            <Route path="/learn" element={<Lessons lesson="chord" {...environment} />} />
+            <Route path="/learn/keyboard" element={<Lessons lesson="keyboard" {...environment} />} />
+            <Route path="/learn/reading" element={<Lessons lesson="reading" {...environment} />} />
+            <Route path="/learn/diagnostic" element={<Diagnostic names={names} />} />
+            <Route path="/learn/chords" element={<ChordExplorer {...environment} />} />
+            <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />
             <Route path="/studio" element={<>
               <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>
               <Piano key={reset} range={settings.range} names={names} />
             </>} />
-            <Route path="/settings" element={<SettingsScreen key={String(loaded)} ready={loaded} settings={settings} names={names} update={update} />} />
+            <Route path="/settings" element={<>
+              <SettingsScreen key={`${loaded}:${settingsRevision}`} ready={loaded && !restoring} settings={settings} names={names} update={update} />
+              <Backup ready={loaded && !restoring} restore={restoreBackup} />
+            </>} />
             <Route path="*" element={<Navigate to="/learn" replace />} />
           </Routes>
         </main>

@@ -12,7 +12,7 @@ Beginner and intermediate keyboard learners who want to practice independently. 
 
 ## Product purpose
 
-Zyphonia brings Learn and Studio together around a shared music engine. This first milestone connects a USB MIDI keyboard, shows and plays notes, and guides the learner through a patient-mode exercise with a result stored on their device.
+Zyphonia brings Learn and Studio together around a shared music engine. Learners can play on a USB MIDI keyboard or the virtual piano, work through short lessons, and rehearse starter or imported chord charts in patient mode. Preferences, charts and completed results stay on their device.
 
 ## Constraints and commitments
 

@@ -11,12 +11,15 @@ export class ToneOutput implements AudioOutput {
   private volume?: Volume
   private limiter?: Limiter
   private context?: ReturnType<typeof getContext>
+  private metronome?: { timer: ReturnType<typeof setInterval>; synth: Synth }
+  private metronomeVersion = 0
   private enabled = true
   private state: AudioState = 'locked'
   private unlockVersion = 0
   private listeners = new Set<() => void>()
 
   getSnapshot = () => this.state
+  getMetronome = () => this.metronome !== undefined
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
@@ -50,6 +53,45 @@ export class ToneOutput implements AudioOutput {
     } finally {
       if (version === this.unlockVersion) this.pending.clear()
     }
+  }
+
+  async startMetronome(bpm: number) {
+    if (!Number.isInteger(bpm) || bpm < 40 || bpm > 220 || this.metronome) return
+    const version = ++this.metronomeVersion
+    await this.unlock()
+    if (version !== this.metronomeVersion || !this.enabled || this.state !== 'ready' || !this.volume) return
+    const synth = new Synth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 0.02, sustain: 0.05, release: 0.02 },
+    }).connect(this.volume)
+    let beat = 0
+    let next = immediate() + 0.025
+    const seconds = 60 / bpm
+    const schedule = () => {
+      const now = immediate()
+      if (next < now) {
+        const missed = Math.ceil((now - next) / seconds)
+        next += missed * seconds
+        beat += missed
+      }
+      while (next < now + 0.12) {
+        synth.triggerAttackRelease(beat % 4 === 0 ? 1450 : 950, 0.045, next, 0.55)
+        beat++
+        next += seconds
+      }
+    }
+    schedule()
+    this.metronome = { synth, timer: setInterval(schedule, 25) }
+    this.notify()
+  }
+
+  stopMetronome() {
+    this.metronomeVersion++
+    if (!this.metronome) return
+    clearInterval(this.metronome.timer)
+    this.metronome.synth.dispose()
+    this.metronome = undefined
+    this.notify()
   }
 
   attack(id: string, note: number, velocity: number) {
@@ -95,6 +137,7 @@ export class ToneOutput implements AudioOutput {
   }
 
   panic() {
+    this.stopMetronome()
     this.pending.clear()
     for (const id of this.voices.keys()) this.release(id, true)
   }
@@ -119,6 +162,10 @@ export class ToneOutput implements AudioOutput {
 
   private publish(state: AudioState) {
     this.state = state
+    this.notify()
+  }
+
+  private notify() {
     for (const listener of this.listeners) listener()
   }
 }

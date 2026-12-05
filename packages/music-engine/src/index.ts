@@ -1,3 +1,5 @@
 export * from './keyboard'
 export * from './midi'
 export * from './router'
+export * from './chords'
+export * from './song-chart'

@@ -4,3 +4,9 @@ Levels: fundamentals; major/minor triads + treble clef; inversions/progressions 
 Patient mode: await required pitches/chord within exercise-specific matching policy; no rhythm penalty. Real-time mode: match expected onsets within tolerance, count wrong/extra/missing notes, note durations and dynamics only where relevant. Chord policy includes octave/inversion, allowed extras and simultaneous window. Separate key-down from sustain duration.
 Mastery 85% approved. Proposed weighted score for full exercises: pitch 50%, rhythm 30%, duration 10%, dynamics 10%; normalize applicable weights and require essential skill floor. Prevent high average masking pitch failure. Exact tolerances and floors provisional; calibrate with tests and musicians. Adaptive tempo: lower on poor performance, increase gradually after repeated mastery; never force advancement. Spaced review proposed initial intervals 1/3/7/14 days, adjust after recall; not a validated pedagogy. Record attempts and skill progress independently.
 Acceptance: deterministic scoring with fixed clocks, explicit feedback, optional audio cues, no penalty for unsupported measurements. Public lessons require musical correctness review before release.
+
+## M1 lessons and rehearsal
+
+Learn offers a five-note keyboard lesson, the major-triad exercise and a treble-staff reading lesson. A three-question optional check suggests the first lesson that matches an incorrect answer. Every lesson remains directly accessible.
+
+The chord explorer shows a root, chord type and inversion on the piano. Song practice converts each chart chord to a reproducible MIDI voicing. Players can transpose a chart or repeat a range of chord steps. The metronome schedules a four-beat click against the audio clock, independent of patient-mode progression.

@@ -43,3 +43,7 @@ docker compose up --wait web
 8. Restore Casio Local Control with **FUNCTION + F♯2** and listen for the high tone. Verify **Keyboard sound only** produces Casio sound with a silent Mac synth, then **Both sounds** plays through both. Record macOS and Chrome versions, hardware variant, cable, pedal, output device, and any latency, stuck-note or polyphony observations.
 
 If Chrome denies MIDI permission, allow it for the local site in its site settings and select **Retry MIDI**. USB MIDI carries key and pedal messages. Zyphonia generates its own sound through the Mac’s selected audio output.
+
+## M1 checks
+
+The Docker browser suite covers importing and transposing a chart, finishing the song with the virtual piano, looping a chord, starting and silencing the metronome, drawing treble notation, switching chord inversion, opening the starter hymns in Spanish, and restoring a backup in a fresh browser profile. It also exercises the version 1 to 2 database migration with an existing result and preferences. The suite includes axe checks. Physical MIDI, real-world latency and external audio output remain in the manual M0 procedure.

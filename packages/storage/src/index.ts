@@ -1,6 +1,16 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { isKeyboardRange, type KeyboardRange, type NoteNames } from '@zyphonia/music-engine'
 
+import type { LocalBackup, LocalSong } from './backup'
+
+export type { LocalBackup, LocalSong } from './backup'
+export { maxBackupBytes } from './backup-limit'
+
+export async function readBackup(text: string) {
+  const { readBackup } = await import('./backup')
+  return readBackup(text)
+}
+
 export type Settings = {
   language: 'system' | 'en' | 'es'
   theme: 'system' | 'light' | 'dark'
@@ -28,9 +38,12 @@ export class LocalStore extends Dexie {
   settings!: EntityTable<{ key: 'preferences'; value: Settings }, 'key'>
   attempts!: EntityTable<Attempt, 'id'>
 
+  songs!: EntityTable<LocalSong, 'id'>
+
   constructor(name = 'zyphonia') {
     super(name)
     this.version(1).stores({ settings: 'key', attempts: 'id, [exerciseId+version+createdAt]' })
+    this.version(2).stores({ songs: 'id, createdAt' })
   }
 
   async loadSettings(): Promise<Settings> {
@@ -50,6 +63,36 @@ export class LocalStore extends Dexie {
   }
 
   async saveAttempt(attempt: Attempt) {
-    await this.attempts.add(attempt)
+    await this.attempts.put(attempt)
+  }
+
+  async saveSong(song: LocalSong) {
+    const { songSchema } = await import('./backup')
+    await this.songs.add(songSchema.parse(song))
+  }
+
+  async exportBackup() {
+    const { makeBackup } = await import('./backup')
+    return this.transaction('r', this.settings, this.songs, this.attempts, async () => {
+      const [settings, songs, attempts] = await Promise.all([
+        this.loadSettings(), this.songs.toArray(), this.attempts.toArray(),
+      ])
+      return makeBackup({ settings, songs, attempts })
+    })
+  }
+
+  restoreBackup(backup: LocalBackup) {
+    return this.transaction('rw', this.settings, this.songs, this.attempts, async () => {
+      const { midiId } = await this.loadSettings()
+      const settings = { ...backup.settings, midiId }
+      const [songs, attempts] = await Promise.all([
+        this.songs.bulkGet(backup.songs.map(song => song.id)),
+        this.attempts.bulkGet(backup.attempts.map(attempt => attempt.id)),
+      ])
+      await this.songs.bulkAdd(backup.songs.filter((_, index) => !songs[index]))
+      await this.attempts.bulkAdd(backup.attempts.filter((_, index) => !attempts[index]))
+      await this.saveSettings(settings)
+      return settings
+    })
   }
 }

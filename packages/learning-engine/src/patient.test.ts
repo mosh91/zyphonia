@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { firstExercise, masteryThreshold, patientAccuracy, playPatient, startPatient } from './index'
+import { firstExercise, masteryThreshold, patientAccuracy, playPatient, practiceSection, startPatient } from './index'
 
 it('waits for exact pitches and a physically held triad in any arrival order', () => {
   const play = (state: ReturnType<typeof startPatient>, note: number, held = [note]) =>
@@ -15,4 +15,11 @@ it('waits for exact pitches and a physically held triad in any arrival order', (
   expect(play(state, 75)).toBe(state)
   expect(patientAccuracy(state.step, state.errors)).toBe(80)
   expect(patientAccuracy(4, 0)).toBeGreaterThanOrEqual(masteryThreshold)
+})
+
+it('translates inclusive loop numbers into a bounded slice', () => {
+  expect(practiceSection(4, 2, 4)).toEqual({ start: 1, end: 4 })
+  for (const [first, last] of [[0, 1], [2, 1], [1, 5], [1.5, 3]] as const) {
+    expect(practiceSection(4, first, last)).toBeUndefined()
+  }
 })

@@ -1,9 +1,55 @@
-# Roadmap (proposed priorities)
-M0 vertical slice: scaffold, design tokens, app shell, MIDI permission/device selector, keyboard range, synth, patient-mode note/chord exercise, persistence, tests. Definition of done: real device test by user, simulated test CI, reload retains progress. No full Studio.
-M1 useful learning: basic lessons, optional diagnostic foundation, chord explorer, text/ChordPro import, transposition, simple song practice, metronome, loops, basic notation, backup. Prioritize user's two or three chosen songs for February 2027; goal not guaranteed schedule.
-M2 richer learning: timed mode and calibration, piano roll, spaced reviews, practice planner, MIDI/ABC/MusicXML, local audio and manual sync incl. YouTube, public licensed catalog, offline downloads, instrument manifests, MIDI recording.
-M3 Studio: mixer, layers/split, patterns/backing, presets/setlists, performance mode, external display and preflight, audio export when feasible. Validate reliability before live use.
-M4 optional cloud: Supabase sync and share links with authorization and licensing safeguards; optional local audio analysis; consider app split only with migration.
-Every milestone must have working tests, documented limitations and accessible UI. No calendar commitment. Defer speculative features rather than block learning.
+# Roadmap
 
-M0 implementation is in the workspace. The physical Casio acceptance test is tracked in [Testing](TESTING.md#manual-casio-ct-s1-usb-midi-on-macos).
+The milestones define priorities. Each completed item needs a working flow, relevant tests, accessible controls and documented limits.
+
+## M0 · Play a note and complete an exercise
+
+- [x] Workspace scaffold, design tokens and Learn, Studio and Settings shell.
+- [x] MIDI permissions and input selection, virtual keyboard, adjustable range and browser synth.
+- [x] Patient-mode C-major note and chord exercise.
+- [x] Browser persistence for preferences and completed attempts, verified after reload.
+- [x] Automated unit, integration and browser tests runnable locally in Docker.
+- [ ] Run the automated checks in CI.
+- [ ] Complete the physical Casio CT-S1 acceptance test. [Manual test procedure](TESTING.md#manual-casio-ct-s1-usb-midi-on-macos)
+
+## M1 · Learn the basics and practice a song
+
+February 2027 remains the repertoire practice target. The initial charts are available in Learn → Songs.
+
+### Repertoire
+
+- [x] Add starter chord charts for *Sublime Gracia*, *Santo, Santo, Santo*, and *Castillo Fuerte es Nuestro Dios*. [Source editions](LICENSE_PLAN.md#m1-starter-repertoire-and-dependencies)
+- [x] Import plain text or ChordPro with a preview and validation warnings.
+- [x] Transpose the chord symbols while preserving the original.
+- [x] Practice a song in patient mode with the shared keyboard.
+
+### Lessons and practice tools
+
+- [x] Add basic lessons for keyboard fundamentals, chords and treble reading.
+- [x] Add an optional introductory diagnostic with lesson suggestions.
+- [x] Explore chords and their inversions on the piano.
+- [x] Add a browser metronome and repeatable chord ranges.
+- [x] Show basic treble staff notation with a text equivalent.
+- [x] Export and restore a local backup.
+
+## M2 · Add timed and offline practice
+
+- [ ] Add timed evaluation, calibration and piano roll.
+- [ ] Add spaced reviews and a practice planner.
+- [ ] Import MIDI, ABC, MusicXML and local audio. Support manual sync with local media and official YouTube embeds.
+- [ ] Prepare score-led practice for Para Elisa, Preludio en Do mayor BWV 846, and Sonata para piano en Do mayor K. 545.
+- [ ] Offer a licensed public catalog and managed offline downloads.
+- [ ] Add instrument manifests and MIDI recording.
+
+## M3 · Extend Studio for performance
+
+- [ ] Add mixer controls, layers, split and backing patterns.
+- [ ] Add presets, setlists, performance mode and preflight.
+- [ ] Support an external display and evaluate audio export.
+- [ ] Validate reliability before live use.
+
+## M4 · Add optional sync and sharing
+
+- [ ] Add optional Supabase sync and share links with authorization and licensing safeguards.
+- [ ] Evaluate optional local audio analysis.
+- [ ] Revisit a separate app origin after designing data migration.

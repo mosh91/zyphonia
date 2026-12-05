@@ -1,17 +1,42 @@
 import { ArrowRight, Check, CircleHelp, RotateCcw } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { firstExercise, masteryThreshold, patientAccuracy, playPatient, startPatient } from '@zyphonia/learning-engine'
+import { firstExercise, masteryThreshold, patientAccuracy, playPatient, startPatient, type PatientExercise } from '@zyphonia/learning-engine'
 import { noteName, type NoteNames } from '@zyphonia/music-engine'
-import { defaults, type Attempt, type Settings } from '@zyphonia/storage'
+import { type Attempt, type Settings } from '@zyphonia/storage'
 import { session } from '../session'
 import { Piano } from './piano'
 import { Button } from './ui/button'
 
-const exercise = firstExercise
-const count = exercise.steps.length
+export type PracticeEnvironment = { settings: Settings; names: NoteNames; reset: number }
 
-export function Practice({ settings, names, reset }: { settings: Settings; names: NoteNames; reset: number }) {
+type PracticeProps = PracticeEnvironment & {
+  exercise?: PatientExercise
+  title?: string
+  intro?: string
+  beforePractice?: ReactNode
+  repeat?: boolean
+  compact?: boolean
+  stepLabels?: readonly string[]
+  sessionKey?: string
+}
+
+export function Practice({ title, intro, beforePractice, sessionKey, ...activity }: PracticeProps) {
+  const { t } = useTranslation()
+  return <>
+    <header className="workspace-intro">
+      <h1>{title ?? t('exerciseTitle', { tonic: activity.names === 'latin' ? 'Do' : 'C' })}</h1>
+      <p>{intro ?? t('exerciseIntro')}</p>
+    </header>
+    {beforePractice}
+    <PatientPractice key={sessionKey} {...activity} />
+  </>
+}
+
+function PatientPractice({
+  settings, names, reset, exercise = firstExercise, repeat = false, compact = false, stepLabels,
+}: Omit<PracticeProps, 'title' | 'intro' | 'beforePractice' | 'sessionKey'>) {
+  const count = exercise.steps.length
   const { t } = useTranslation()
   const [state, setState] = useState<ReturnType<typeof startPatient>>()
   const [last, setLast] = useState<Attempt>()
@@ -37,6 +62,12 @@ export function Practice({ settings, names, reset }: { settings: Settings; names
     const stop = session.router.onAttack((note, held) => {
       if (!active.current) return
       const next = playPatient(exercise.steps, active.current, note, held)
+      if (next.feedback === 'complete' && repeat) {
+        const initial = startPatient()
+        active.current = initial
+        setState({ ...initial, feedback: 'correct' })
+        return
+      }
       active.current = next.feedback === 'complete' ? undefined : next
       setState(next)
       if (next.feedback === 'complete') {
@@ -51,9 +82,13 @@ export function Practice({ settings, names, reset }: { settings: Settings; names
       mounted = false
       stop()
     }
-  }, [])
+  }, [exercise, repeat])
 
-  const rangeFallback = settings.range.low > 60 || settings.range.high < 67
+  const pitches = exercise.steps.flat()
+  const range = {
+    low: Math.min(settings.range.low, ...pitches), high: Math.max(settings.range.high, ...pitches),
+  }
+  const rangeFallback = range.low !== settings.range.low || range.high !== settings.range.high
   const step = state?.step ?? 0
   const target = state ? exercise.steps[step] : undefined
   const notes = target?.map(pitch => noteName(pitch, names)).join(' + ') ?? ''
@@ -64,7 +99,6 @@ export function Practice({ settings, names, reset }: { settings: Settings; names
     : feedback === 'wrong' ? t('wrong', { notes })
     : feedback === 'correct' ? t(chord ? 'correctChord' : 'correct', { notes })
     : t(chord ? 'waitingChord' : 'waiting', { notes })
-  const tonic = names === 'latin' ? 'Do' : 'C'
 
   function start() {
     void session.audio.unlock()
@@ -76,10 +110,6 @@ export function Practice({ settings, names, reset }: { settings: Settings; names
 
   return (
     <>
-      <header className="workspace-intro">
-        <h1>{t('exerciseTitle', { tonic })}</h1>
-        <p>{t('exerciseIntro')}</p>
-      </header>
       <section className="practice" aria-labelledby="practice-title">
         <div className="practice-header">
           <div className="practice-mode"><CircleHelp size={18} aria-hidden="true" /><h2 id="practice-title">{t('patient')}</h2></div>
@@ -87,12 +117,13 @@ export function Practice({ settings, names, reset }: { settings: Settings; names
         </div>
         <ol className="step-track" aria-label={t('sequence')}>
           {exercise.steps.map((pitches, index) => {
+            if (compact && (index < Math.max(0, step - 1) || index > step + 2)) return null
             const label = pitches.map(pitch => noteName(pitch, names)).join(' + ')
             return (
               <li key={index} data-state={index < step ? 'complete' : state && index === step ? 'current' : 'next'} aria-current={state && index === step ? 'step' : undefined}>
                 <span className="step-index" aria-hidden="true">{index < step ? <Check size={14} /> : index + 1}</span>
                 <span className="step-copy">
-                  <span className="step-caption">{t(pitches.length > 1 ? 'together' : 'step', { number: index + 1 })}</span>
+                  <span className="step-caption">{stepLabels?.[index] ?? t(pitches.length > 1 ? 'together' : 'step', { number: index + 1 })}</span>
                   <span className="step-notes mono">{label}</span>
                   {index < step && <span className="sr-only">{t('stepDone', { notes: label })}</span>}
                 </span>
@@ -114,13 +145,13 @@ export function Practice({ settings, names, reset }: { settings: Settings; names
             {!state ? <ArrowRight data-icon="inline-end" /> : <RotateCcw data-icon="inline-end" />}
           </Button>
         </div>
-        {chord && <p className="chord-help">{t('chordHint')}</p>}
+        {chord && <p className="chord-help">{t(exercise === firstExercise ? 'chordHint' : 'genericChordHint')}</p>}
         {result?.status === 'error' && <div className="error-row">
           <p role="alert">{t('resultSaveError')}</p>
           <Button variant="outline" size="sm" onClick={() => { void save(result.attempt) }}>{t('retrySave')}</Button>
         </div>}
       </section>
-      <Piano key={reset} names={names} range={rangeFallback ? defaults.range : settings.range} target={target} exerciseRange={rangeFallback} />
+      <Piano key={reset} names={names} range={rangeFallback && exercise === firstExercise ? { low: Math.min(48, range.low), high: Math.max(72, range.high) } : range} target={target} exerciseRange={rangeFallback} />
     </>
   )
 }

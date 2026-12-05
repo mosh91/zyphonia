@@ -3,3 +3,9 @@ Use Zod validation and versioned JSON. Entities: Lesson {id,version,title transl
 Canonical representation keeps pitch MIDI number plus optional notation spelling, onset/duration in ticks, track/voice/channel, tempo/time-signature map. Preserve originals, derived arrangements and provenance. No assumption every input is losslessly convertible.
 Import text/ChordPro with preview and ambiguous-line warnings; MIDI via @tonejs/midi; MusicXML via dedicated parsing plus OSMD display; ABC via abcjs; local audio via Web Audio; YouTube official embed with manual markers, no extraction. Validate file sizes, schema, URLs, decompression bounds and render escaped lyrics; reject executable content. Preserve original song when simplifying. Transpose symbolic content; no audio/video pitch shifting initially.
 Catalog: public-domain or explicitly licensed compositions, editions, arrangements, lyrics and recordings verified separately. Community submissions via PR review. Personal imports private by default. External samples must allow use and CORS; offline redistribution rights separate. Manifest URLs illustrative until verified.
+
+## M1 chord charts
+
+Local imports accept UTF-8 plain text chord rows or ChordPro chords in brackets. The parser supports American and Latin roots, sharps/flats, common triads and extensions, slash basses, title/key and basic section directives. A preview identifies unsupported symbols, unsupported directives and mixed lines that may need brackets. Source input is bounded to 32,768 characters, 256 lines and 128 recognized chord events. Source text is stored verbatim and shown as text. Transposition derives chord symbols and practice targets from it each time.
+
+Starter charts contain chord changes for one verse. They use simplified voicings and leave out lyrics, melody and timing. See the [source editions](LICENSE_PLAN.md#m1-starter-repertoire-and-dependencies).

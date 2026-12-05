@@ -1,5 +1,6 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { enLearning, esLearning } from './m1-copy'
 
 const en = {
   expandNav: 'Expand navigation', collapseNav: 'Collapse navigation',
@@ -108,7 +109,7 @@ const es: Record<keyof typeof en, string> = {
 export const systemLanguage = () => navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
 
 void i18next.use(initReactI18next).init({
-  resources: { en: { translation: en }, es: { translation: es } },
+  resources: { en: { translation: { ...en, ...enLearning } }, es: { translation: { ...es, ...esLearning } } },
   lng: systemLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

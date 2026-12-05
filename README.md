@@ -15,6 +15,8 @@ pnpm dev
 
 Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exercise. In **Studio**, connect a MIDI device or use the virtual piano. Focus a piano key to play with the computer keyboard. In **Settings**, choose the note names, theme, language, keyboard range and sound output. Preferences and completed attempts are stored by browser profile and origin.
 
+In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
+
 ### Run with Docker
 
 With Docker running and Compose 2.34.0 or later, start the web container with hot reload from the repository root.

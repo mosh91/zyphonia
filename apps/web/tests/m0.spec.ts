@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { observeOutputSignal } from './audio-signal'
 
 async function virtualKey(page: Page, pitch: number) {
   await page.locator(`[data-note="${pitch}"]`).click({ position: { x: 10, y: 150 } })
@@ -113,30 +114,7 @@ test('checks accessibility and roving focus at desktop and mobile sizes', async 
 })
 
 test('renders browser synth audio after a gesture and silences it on stop', async ({ page }) => {
-  await page.addInitScript(() => {
-    let tap: AnalyserNode | undefined
-    const connect = AudioNode.prototype.connect
-    // Observe the same signal that reaches the destination without playing a second copy.
-    AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
-      const destination = args[0]
-      if (!tap && destination instanceof AudioDestinationNode && destination.context instanceof AudioContext) {
-        tap = destination.context.createAnalyser()
-        Reflect.apply(connect, this, [tap])
-      }
-      return Reflect.apply(connect, this, args)
-    } as typeof connect
-    window.addEventListener('zyphonia-test-signal', () => {
-      const values = new Float32Array(tap?.fftSize ?? 0)
-      tap?.getFloatTimeDomainData(values)
-      document.documentElement.dataset.testAudio = String(values.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0))
-    })
-  })
-  async function signal() {
-    return page.evaluate(() => {
-      window.dispatchEvent(new Event('zyphonia-test-signal'))
-      return Number(document.documentElement.dataset.testAudio)
-    })
-  }
+  const signal = await observeOutputSignal(page)
   await page.goto('/studio')
   await page.getByRole('button', { name: 'Enable sound' }).click()
   await expect(page.getByText('Sound on', { exact: true })).toBeVisible()

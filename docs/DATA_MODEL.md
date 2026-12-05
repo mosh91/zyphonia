@@ -7,3 +7,9 @@ Cloud later: optional Supabase Auth + Postgres RLS, per-user rows, explicit sync
 ## M0 schema
 
 Dexie schema version 1 uses two stores. `settings` has a single `preferences` record with language, theme, note naming, inclusive MIDI range, synth mode and preferred MIDI input ID. `attempts` stores the attempt ID, exercise ID, exercise version, completion time in ISO UTC, wrong-note count and pitch accuracy. A compound index returns the latest completed result for the current version of each exercise. The browser's storage permissions, profile and origin determine availability.
+
+## M1 schema and backup
+
+Dexie schema version 2 adds the `songs` store with stable ID, title, creation time and original chart source. Version 1 settings and attempts are retained. Song attempts identify the song and transposition so scores for different transpositions do not collide. Repeating a selected section does not record a full-song attempt.
+
+The JSON backup includes preferences, imported charts and completed attempts. Built-in charts ship with the app. Device identifiers, live practice position and audio are outside the format. The app validates the version and contents before showing a preview. Restore applies preferences and adds song and attempt IDs that are absent in the destination, in one transaction. Existing records with the same ID stay in place. A backup is limited to 16 MiB.
