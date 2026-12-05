@@ -13,7 +13,7 @@ The starter charts reduce one verse of each public-domain Open Hymnal setting to
 | Holy, Holy, Holy / Santo, Santo, Santo | NICAEA, *Hymns Ancient and Modern* (1869). [Open Hymnal edition](https://openhymnal.org/Lyrics/Holy_Holy_Holy-Nicaea.html) |
 | A Mighty Fortress Is Our God / Castillo Fuerte es Nuestro Dios | EIN FESTE BURG, isorhythmic, *Common Service Book* (1917, as adapted in the source). [Open Hymnal edition](https://openhymnal.org/Lyrics/A_Mighty_Fortress_Is_Our_God-Ein_Feste_Burg_Isorhythmic.html) |
 
-VexFlow 5.0.0 and Zod 4.6.7 use the MIT license. The Bravura font included by VexFlow uses SIL OFL-1.1. The upstream notices are in `apps/web/public/licenses`.
+VexFlow 5.0.0 and Zod 4.6.7 use the MIT license. The Bravura and Academico fonts bundled by VexFlow use SIL OFL-1.1. The upstream notices are in `apps/web/public/licenses`.
 
 ## M2 classical excerpts
 

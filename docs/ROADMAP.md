@@ -49,7 +49,7 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 - [x] Import local MP3 and WAV recordings with seeking, playback speed and original-file downloads.
 - [x] Sync chord charts manually with local recordings and opt-in YouTube embeds using timestamp markers.
 - [x] Add playable score-led opening excerpts for Para Elisa, Preludio en Do mayor BWV 846, and Sonata para piano en Do mayor K. 545.
-- [ ] Offer a licensed public catalog and managed offline downloads.
+- [x] List six licensed repertoire entries and offer a verified offline download with refresh and removal.
 - [ ] Add instrument manifests and MIDI recording.
 
 ## M3 · Extend Studio for performance

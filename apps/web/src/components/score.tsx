@@ -13,7 +13,8 @@ export default function Score({ steps, names }: { steps: readonly (readonly numb
     if (!container) return
     let current = true
     void (async () => {
-      await VexFlow.loadFonts('Bravura')
+      // The bravura entry registers its bundled font. Wait for that local face.
+      await document.fonts.load('16px Bravura')
       if (!current) return
       VexFlow.setFonts('Bravura')
       const width = 320

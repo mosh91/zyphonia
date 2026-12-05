@@ -33,7 +33,8 @@ export default function ClassicalNotation({ excerpt, step, names }: { excerpt: C
     const panels = [...(holder.current?.querySelectorAll<HTMLDivElement>('[data-staff]') ?? [])]
     let mounted = true
     async function draw() {
-      await VexFlow.loadFonts('Bravura')
+      // The bravura entry registers its bundled font. Wait for that local face.
+      await document.fonts.load('16px Bravura')
       if (!mounted) return
       VexFlow.setFonts('Bravura')
       let offset = 0

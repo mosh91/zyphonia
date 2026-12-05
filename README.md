@@ -21,6 +21,8 @@ In **Learn → Songs → Local audio**, import a browser-playable MP3 or WAV up 
 
 Open **Learn → Songs → Classical excerpts** to practice the openings of *Für Elise*, the C-major Prelude BWV 846, and Mozart’s C-major Sonata K. 545. The staff marks your next note as you play, and each excerpt links to the complete source edition.
 
+In a production build, open **Learn → Songs → Repertoire catalog → Download for offline practice**. The download saves the app and its built-in repertoire for this browser profile. The catalog lists the source edition for each piece.
+
 Open a chord chart and expand **Sync a recording or video** to attach local audio or a YouTube video. Save a timestamp for a chord and select a saved marker to jump to that passage. Local audio shows the latest marked chord as it plays.
 
 In **Learn → Lessons → Play on the beat**, choose a tempo and play five notes after a four-beat count-in. Open **Timing calibration** to adjust for your keyboard and sound output. Each completed take shows the timing of each note and saves a score for that tempo.

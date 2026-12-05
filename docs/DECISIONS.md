@@ -57,3 +57,7 @@ Store time markers separately from chart sources and patient-mode score data. Lo
 ## ADR-018 · Start classical practice with short sourced excerpts
 
 Ship three opening excerpts with local VexFlow notation and playable targets drawn from the same data. Keep adaptations visible in the practice view and link to complete source editions. These excerpts introduce note reading and are independent of full-score practice, piano fingering and performance evaluation.
+
+## ADR-019 · Offer an opt-in offline build and licensed catalog
+
+List the six sourced repertoire entries in a public catalog with an edition link and a direct practice link. Download one build at a time because the exercises share application and notation bundles. Verify byte sizes and hashes before switching the saved download pointer. The service worker keeps online navigation current and falls back to the downloaded shell when navigation cannot reach the network. It intercepts app routes and same-origin build assets only. Worker updates follow the browser’s normal lifecycle without a forced activation or reload. External recordings, source links and YouTube need a connection.

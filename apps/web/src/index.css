@@ -419,3 +419,11 @@ input[aria-invalid="true"] { border-color: var(--error); }
   .classical-score ol { grid-template-columns: minmax(0, 1fr); }
   .classical-score[data-playing="true"] li:not([aria-current]) { display: none; }
 }
+
+.catalog-section:first-child { margin-top: 0; }
+.catalog-credit { font-size: 0.84rem; }
+.offline-status { margin-block: 12px; color: var(--ink); font-size: 0.88rem; }
+.offline-jump { display: inline-block; margin-bottom: 16px; }
+@media (min-width: 900px) {
+  .offline-jump { display: none; }
+}

@@ -108,7 +108,10 @@ export default function Songs(environment: PracticeEnvironment) {
   return <>
     <header className="workspace-intro"><h1>{t('songs')}</h1><p>{t('songsIntro')}</p></header>
     {requested && !linked && <p role="status">{t('planSongUnavailable')}</p>}
-    <div className="learn-return"><Link className="text-action" to="/learn/songs/audio">{t('localAudio')}</Link></div>
+    <div className="learn-return music-actions">
+      <Link className="text-action" to="/learn/songs/catalog">{t('catalogTitle')}</Link>
+      <Link className="text-action" to="/learn/songs/audio">{t('localAudio')}</Link>
+    </div>
     <div className="songs-layout">
       <div>
         {songs.length > 0 && <section className="learn-section" aria-labelledby="saved-songs">

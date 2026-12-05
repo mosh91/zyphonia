@@ -43,3 +43,7 @@ IndexedDB schema version 3 adds the audio library. Each record stores an ID, dis
 ## M2 media timelines
 
 IndexedDB schema version 4 adds one timeline per chord chart. It stores a local recording ID or a validated YouTube video ID and ordered chord indices with timestamps in seconds. Source changes clear markers. If local audio is missing after a restore, reimport it and reattach it to recover the markers when all timestamps fit. Backups preserve timeline metadata and merge timelines with missing chart IDs. The recording itself is downloaded separately.
+
+## M2 offline download
+
+The catalog offers one optional download containing the application and its six built-in repertoire entries. They share JavaScript and font bundles. Cache Storage holds the verified production files and a pointer to the complete copy. A failed download preserves the previous copy. The status check verifies that each cached file still exists and a worker is active. Removing the download clears the app’s offline cache files. IndexedDB continues to hold settings, imports and attempts independently.

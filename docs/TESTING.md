@@ -81,3 +81,7 @@ Unit tests cover cue ordering, seek boundaries, YouTube links and backup validat
 ## M2 classical excerpt checks
 
 Unit tests verify the playable pitch sequences and written measure lengths. Docker browser checks render all three excerpts with their source links, follow the active staff note through Für Elise on mobile, and verify that the result reopens from spaced reviews. The practice screen runs through axe at mobile width.
+
+## M2 catalog and offline checks
+
+The Docker browser suite runs Vite preview on a second loopback port after building the app. Tests confirm the catalog’s six source links, start a fresh browser tab with the network disabled, open the catalog and both types of repertoire, and render the score using the saved font and JavaScript. They also cover removal, a failed refresh that preserves the previous copy, and incomplete cache detection. The offline catalog is checked with axe at mobile width.
