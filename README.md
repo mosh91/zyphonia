@@ -15,7 +15,7 @@ pnpm dev
 
 Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exercise. In **Studio**, connect a MIDI device or use the virtual piano. Focus a piano key to play with the computer keyboard. In **Settings**, choose the note names, theme, language, keyboard range and sound output. Preferences and completed attempts are stored by browser profile and origin.
 
-In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. Choose **Import MIDI** to practice a pitched track, or **Import ABC** to practice a single-voice tune. Both save the original file content locally and offer patient practice in sections. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
+In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. Use **Import MIDI** for pitched tracks, **Import ABC** for single-voice tunes, and **Import MusicXML** for parts in an uncompressed score. These imports save the original content locally and offer patient practice in sections. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
 
 In **Learn → Lessons → Play on the beat**, choose a tempo and play five notes after a four-beat count-in. Open **Timing calibration** to adjust for your keyboard and sound output. Each completed take shows the timing of each note and saves a score for that tempo.
 

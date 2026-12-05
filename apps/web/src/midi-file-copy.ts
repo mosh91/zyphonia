@@ -1,4 +1,15 @@
 export const enMidiFile = {
+  importMusicXml: 'Import MusicXML', musicxmlFile: 'Choose a MusicXML file', musicxmlUntitled: 'Untitled score',
+  musicxmlFileHelp: 'Choose an uncompressed .musicxml or .xml score of up to 512 KiB.',
+  saveMusicXml: 'Save MusicXML and practice',
+  musicxmlFile_invalid: 'This MusicXML score is malformed or could not be read.',
+  musicxmlFile_unsupported: 'Use a partwise score with standard piano pitches and no custom document declarations.',
+  musicxmlFile_tooLarge: 'Choose a score of up to 512 KiB with at most 64 parts and 4,096 steps per part.',
+  musicxmlFile_noNotes: 'No playable parts were found. Choose a pitched score with up to ten notes per chord.',
+  musicxmlPracticeIntro: 'Choose a part and play its notes in written order at your own pace. Play notes that start together as a chord.',
+  musicxmlPart: 'Score part', musicxmlPartNumber: 'Part {{number}}',
+  musicxmlPartChoice: '{{name}} · {{count}} steps', musicxmlPartWide: '{{name}} · chords exceed ten notes',
+  musicxmlReviewTitle: '{{title}} · Part {{track}}, section {{section}}',
   importAbc: 'Import ABC', abcFile: 'Choose an ABC file', abcUntitled: 'Untitled ABC',
   abcFileHelp: 'Choose a single tune in a .abc file with one voice and a major or minor key.',
   saveAbc: 'Save ABC and practice', abcFile_tooLarge: 'Choose a tune with up to 32,768 characters and 4,096 steps.',
@@ -21,6 +32,17 @@ export const enMidiFile = {
 } as const
 
 export const esMidiFile: Record<keyof typeof enMidiFile, string> = {
+  importMusicXml: 'Importar MusicXML', musicxmlFile: 'Elegir archivo MusicXML', musicxmlUntitled: 'Partitura sin título',
+  musicxmlFileHelp: 'Elige una partitura .musicxml o .xml sin comprimir de hasta 512 KiB.',
+  saveMusicXml: 'Guardar MusicXML y practicar',
+  musicxmlFile_invalid: 'La partitura MusicXML no es válida o no se pudo leer.',
+  musicxmlFile_unsupported: 'Usa una partitura organizada por partes, con notas de piano estándar y sin declaraciones de documento personalizadas.',
+  musicxmlFile_tooLarge: 'Elige una partitura de hasta 512 KiB con un máximo de 64 partes y 4,096 pasos por parte.',
+  musicxmlFile_noNotes: 'No se encontraron partes que se puedan practicar. Elige una partitura con notas melódicas y acordes de hasta diez notas.',
+  musicxmlPracticeIntro: 'Elige una parte y toca las notas en el orden escrito a tu ritmo. Toca juntas las notas que comienzan al mismo tiempo.',
+  musicxmlPart: 'Parte de la partitura', musicxmlPartNumber: 'Parte {{number}}',
+  musicxmlPartChoice: '{{name}} · {{count}} pasos', musicxmlPartWide: '{{name}} · acordes de más de diez notas',
+  musicxmlReviewTitle: '{{title}} · Parte {{track}}, sección {{section}}',
   importAbc: 'Importar ABC', abcFile: 'Elegir archivo ABC', abcUntitled: 'ABC sin título',
   abcFileHelp: 'Elige una pieza en un archivo .abc con una sola voz y una tonalidad mayor o menor.',
   saveAbc: 'Guardar ABC y practicar', abcFile_tooLarge: 'Elige una pieza de hasta 32,768 caracteres y 4,096 pasos.',

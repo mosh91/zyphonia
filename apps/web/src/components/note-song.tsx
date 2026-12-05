@@ -1,16 +1,23 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { maxAbcSize, maxMidiBytes, parseAbc, parseMidiFile, readMidiSource } from '@zyphonia/music-engine'
-import type { LocalSong } from '@zyphonia/storage'
+import { maxAbcSize, maxMidiBytes, maxMusicXmlSize, parseAbc, parseMidiFile, readMidiSource } from '@zyphonia/music-engine'
+import { parseMusicXmlSource, type LocalSong } from '@zyphonia/storage'
 import { session } from '../session'
 import { Practice, type PracticeEnvironment } from './practice'
 import { Button } from './ui/button'
 
-type NoteSong = Extract<LocalSong, { midi: true } | { abc: true }>
+type NoteSong = Extract<LocalSong, { midi: true } | { abc: true } | { musicxml: true }>
 
-export function NoteSongImport({ format, onSave }: { format: 'abc' | 'midi'; onSave: (song: NoteSong) => void }) {
+const formats = {
+  abc: { heading: 'importAbc', save: 'saveAbc', accept: '.abc,text/vnd.abc' },
+  midi: { heading: 'importMidi', save: 'saveMidi', accept: '.mid,.midi,audio/midi,audio/x-midi' },
+  musicxml: { heading: 'importMusicXml', save: 'saveMusicXml', accept: '.musicxml,.xml,application/vnd.recordare.musicxml+xml' },
+} as const
+type Format = keyof typeof formats
+
+export function NoteSongImport({ format, onSave }: { format: Format; onSave: (song: NoteSong) => void }) {
   const { t } = useTranslation()
-  const isAbc = format === 'abc'
+  const labels = formats[format]
   const [draft, setDraft] = useState<NoteSong>()
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -20,20 +27,22 @@ export function NoteSongImport({ format, onSave }: { format: 'abc' | 'midi'; onS
     setDraft(undefined)
     setError(undefined)
     try {
-      if (isAbc) {
-        if (file.size > maxAbcSize * 4) {
-          setError('abcFile_tooLarge')
+      if (format !== 'midi') {
+        const limit = format === 'abc' ? maxAbcSize * 4 : maxMusicXmlSize
+        if (file.size > limit) {
+          setError(format + 'File_tooLarge')
           return
         }
-        const source = await file.text()
-        const parsed = parseAbc(source)
+        const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await file.arrayBuffer())
+        const parsed = format === 'abc' ? parseAbc(source) : parseMusicXmlSource(source)
         if ('error' in parsed) {
-          setError('abcFile_' + parsed.error)
+          setError(format + 'File_' + parsed.error)
           return
         }
-        const title = (parsed.title || file.name.replace(/\.abc$/i, '')).trim().slice(0, 120)
-        setDraft({ id: crypto.randomUUID(), abc: true, source, title: title || t('abcUntitled'),
-          createdAt: new Date().toISOString() })
+        const title = (parsed.title || file.name.replace(/\.(abc|musicxml|xml)$/i, '')).trim().slice(0, 120)
+        const draft = { id: crypto.randomUUID(), source, title: title || t(format + 'Untitled'),
+          createdAt: new Date().toISOString() }
+        setDraft(format === 'abc' ? { ...draft, abc: true } : { ...draft, musicxml: true })
         return
       }
       if (file.size > maxMidiBytes) {
@@ -51,7 +60,7 @@ export function NoteSongImport({ format, onSave }: { format: 'abc' | 'midi'; onS
         title: file.name.replace(/\.midi?$/i, '').trim().slice(0, 120) || t('midiUntitled'),
         createdAt: new Date().toISOString() })
     } catch {
-      setError(isAbc ? 'abcFile_invalid' : 'midiFile_invalid')
+      setError(format + 'File_invalid')
     } finally {
       setBusy(false)
     }
@@ -71,10 +80,10 @@ export function NoteSongImport({ format, onSave }: { format: 'abc' | 'midi'; onS
   }
 
   return <section className="learn-section" aria-labelledby={'import-' + format}>
-    <h2 id={'import-' + format}>{t(isAbc ? 'importAbc' : 'importMidi')}</h2>
-    <p className="field-help">{t(isAbc ? 'abcFileHelp' : 'midiFileHelp')}</p>
+    <h2 id={'import-' + format}>{t(labels.heading)}</h2>
+    <p className="field-help">{t(format + 'FileHelp')}</p>
     <div className="learn-flow">
-      <label>{t(isAbc ? 'abcFile' : 'midiFile')}<input type="file" accept={isAbc ? '.abc,text/vnd.abc' : '.mid,.midi,audio/midi,audio/x-midi'} disabled={busy}
+      <label>{t(format + 'File')}<input type="file" accept={labels.accept} disabled={busy}
         onChange={event => {
           const file = event.currentTarget.files?.[0]
           event.currentTarget.value = ''
@@ -83,7 +92,7 @@ export function NoteSongImport({ format, onSave }: { format: 'abc' | 'midi'; onS
       {draft && <form className="learn-flow" onSubmit={event => { event.preventDefault(); void save(draft) }}>
         <label>{t('songTitle')}<input value={draft.title} required maxLength={120} disabled={busy}
           onChange={event => setDraft({ ...draft, title: event.currentTarget.value })} /></label>
-        <Button type="submit" disabled={busy || !draft.title.trim()}>{t(isAbc ? 'saveAbc' : 'saveMidi')}</Button>
+        <Button type="submit" disabled={busy || !draft.title.trim()}>{t(labels.save)}</Button>
       </form>}
       {error && <p role="alert" className="error-row">{t(error)}</p>}
     </div>
@@ -94,11 +103,15 @@ const stepsPerSection = 32
 
 export function NoteSongPractice({ song, close, initialTrack, initialSection, ...environment }: PracticeEnvironment & { song: NoteSong; close: () => void; initialTrack: number; initialSection: number }) {
   const { t } = useTranslation()
-  const format = song.abc ? 'abc' : 'midi'
+  const format = song.musicxml ? 'musicxml' : song.abc ? 'abc' : 'midi'
   const tracks = useMemo(() => {
     if (format === 'abc') {
       const parsed = parseAbc(song.source)
       return 'steps' in parsed ? [{ steps: parsed.steps, tooWide: false }] : []
+    }
+    if (format === 'musicxml') {
+      const parsed = parseMusicXmlSource(song.source)
+      return 'tracks' in parsed ? parsed.tracks : []
     }
     const parsed = readMidiSource(song.source)
     return 'file' in parsed ? parsed.file.tracks : []
@@ -118,11 +131,16 @@ export function NoteSongPractice({ song, close, initialTrack, initialSection, ..
   return <>
     <div className="learn-return"><Button variant="ghost" onClick={close}>{t('backToSongs')}</Button></div>
     {steps ? <Practice {...environment} exercise={exercise} sessionKey={exercise.id} compact
-      title={song.title} intro={t(format === 'abc' ? 'abcPracticeIntro' : 'midiPracticeIntro')}
+      title={song.title} intro={t(format + 'PracticeIntro')}
       beforePractice={<div className="music-controls">
-        {format === 'midi' && <label>{t('midiTrack')}<select value={track} onChange={event => { setTrack(Number(event.currentTarget.value)); setSection(0) }}>
+        {format !== 'abc' && <label>{t(format === 'midi' ? 'midiTrack' : 'musicxmlPart')}<select value={track} onChange={event => { setTrack(Number(event.currentTarget.value)); setSection(0) }}>
           {tracks.map((item, i) => <option key={i} value={i} disabled={!item.steps.length || item.tooWide}>
-            {t(item.tooWide ? 'midiTrackWide' : 'midiTrackChoice', { track: i + 1, count: item.steps.length })}
+            {format === 'musicxml'
+              ? t(item.tooWide ? 'musicxmlPartWide' : 'musicxmlPartChoice', {
+                name: ('name' in item && item.name) || t('musicxmlPartNumber', { number: i + 1 }),
+                count: item.steps.length,
+              })
+              : t(item.tooWide ? 'midiTrackWide' : 'midiTrackChoice', { track: i + 1, count: item.steps.length })}
           </option>)}
         </select></label>}
         {steps.length > stepsPerSection && <label>{t('midiSection')}<select value={section} onChange={event => setSection(Number(event.currentTarget.value))}>

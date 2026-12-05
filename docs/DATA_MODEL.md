@@ -31,3 +31,7 @@ MIDI entries share the songs store and have a MIDI discriminator. Their source f
 ## M2 local ABC
 
 ABC songs store the original text in the songs store with an ABC discriminator. The current backup reader revalidates the text before restoring it. ABC attempts identify the song and practice section so that spaced reviews reopen the original section.
+
+## M2 local MusicXML
+
+MusicXML songs store the original text and a MusicXML discriminator in the songs store. Backup restore validates the source again. A completed attempt identifies the score, part and section so its review reopens the same part and section.

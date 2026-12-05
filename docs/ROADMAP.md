@@ -45,7 +45,8 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 
 - [x] Import local MIDI files and practice pitched tracks by section in patient mode.
 - [x] Import single-voice ABC tunes and practice them by section in patient mode.
-- [ ] Import MusicXML and local audio.
+- [x] Import uncompressed partwise MusicXML and practice individual parts in patient mode.
+- [ ] Import local audio.
 - [ ] Support manual sync with local media and official YouTube embeds.
 - [ ] Prepare score-led practice for Para Elisa, Preludio en Do mayor BWV 846, and Sonata para piano en Do mayor K. 545.
 - [ ] Offer a licensed public catalog and managed offline downloads.

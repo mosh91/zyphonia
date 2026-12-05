@@ -41,3 +41,7 @@ Use a bounded Standard MIDI File reader for the import slice. The current practi
 ## ADR-014 · Import a single ABC tune for patient practice
 
 Read a bounded subset of ABC to derive pitches for the same practice component used by local MIDI. Preserve the original tune in IndexedDB and backups. Reject unsupported syntax that could change which notes the learner practices. Full notation rendering and playback can use the preserved source when those features are added.
+
+## ADR-015 · Use native XML parsing for MusicXML import
+
+Use the browser's XML parser and pass the detached document tree to the music engine. This adds no dependency. Strip the recognized historical MusicXML public DTD declaration before parsing and reject custom document declarations. Read only the fields needed for local pitch practice and never insert the imported XML into the page. Preserve the original score so later notation and timed playback can use it.

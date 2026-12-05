@@ -98,7 +98,7 @@ export default function Songs(environment: PracticeEnvironment) {
     setSelected(undefined)
     if (requested) setQuery({})
   }
-  if (active && (('midi' in active && active.midi) || ('abc' in active && active.abc))) return <NoteSongPractice key={active.id + query.toString()}
+  if (active && (('midi' in active && active.midi) || ('abc' in active && active.abc) || ('musicxml' in active && active.musicxml))) return <NoteSongPractice key={active.id + query.toString()}
     song={active} close={close} initialTrack={Number(query.get('track') ?? -1)} initialSection={Number(query.get('section') ?? 0)} {...environment} />
   if (active) return <SongPractice key={active.id + ':' + (selected ? 0 : chartShift(query.get('shift')))} song={active} initialShift={selected ? 0 : chartShift(query.get('shift'))}
     close={close} {...environment} />
@@ -164,7 +164,7 @@ export default function Songs(environment: PracticeEnvironment) {
         </form>}
       </section>
     </div>
-    {(['midi', 'abc'] as const).map(format => <NoteSongImport key={format} format={format} onSave={song => {
+    {(['midi', 'abc', 'musicxml'] as const).map(format => <NoteSongImport key={format} format={format} onSave={song => {
       setSongs(previous => [song, ...previous])
       setSelected(song)
     }} />)}

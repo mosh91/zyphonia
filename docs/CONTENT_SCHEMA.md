@@ -21,3 +21,9 @@ The importer preserves the original file. Patient practice uses pitch and onset 
 The ABC reader accepts a single tune with one implicit voice and a `K:` field. It supports major or minor keys and `K:none`, octave marks, measure accidentals, notes, rests, simple bracketed chords and note lengths. It preserves the source and extracts ordered pitch groups for patient practice. The reader interprets accidentals across octaves until the next bar, following the [ABC 2.1 standard](https://abcnotation.com/wiki/abc%3Astandard%3Av2.1/#accidental_directives).
 
 The limit is 32,768 characters, 4,096 steps and ten notes per chord. Multiple tunes, voice declarations, ties, repeats, grace notes, tuplets, key changes and playback directives are rejected. Rests and lengths retain their place in the source. Patient practice only scores the pitches in order.
+
+## M2 MusicXML import
+
+The importer accepts UTF-8, uncompressed partwise `.musicxml` and `.xml` scores up to 512 KiB. Scores can have up to 64 parts and 4,096 pitched onsets per part. It extracts notes in written measure order, combines simultaneous attacks across voices within a part and skips tied continuations marked for playback. Rests, unpitched notes, cue notes and grace notes do not become practice targets. A part with a chord wider than ten notes is unavailable for practice.
+
+The reader follows [MusicXML 4.0 partwise score structure and note timing](https://www.w3.org/2021/06/musicxml40/tutorial/midi-compatible-part/). It accepts standard MIDI pitches. Compressed and timewise scores, transposing instruments, fractional alterations and divisions changes after events within a measure are outside this slice. Practice follows the written measures once. Repeats and navigation markings are preserved in the source, while practice uses the order in the file. Staff rendering and timed playback are separate work.
