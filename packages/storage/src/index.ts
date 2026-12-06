@@ -2,11 +2,14 @@ import Dexie, { liveQuery, type EntityTable } from 'dexie'
 import { defaultStudioMix, instrumentFor, isKeyboardRange, type InstrumentId, type KeyboardRange, type NoteNames, type StudioMix } from '@zyphonia/music-engine'
 
 import type { LocalBackup, LocalSong, MediaTimeline, PlanPreferences, SavedMidiTake } from './backup'
+import type { PerformanceSetlist, StudioPreset } from './performance-schema'
 
 type StudioMixSchema = typeof import('./studio-mix-schema').studioMixSchema
 
 export type { LocalBackup, LocalSong, MediaTimeline, SavedMidiTake } from './backup'
+export type { PerformanceLibrary, PerformanceSetlist, StudioPreset } from './performance-schema'
 export { maxBackupBytes } from './backup-limit'
+export { performanceNameLimit, setlistCueLimit } from './performance-limits'
 
 export async function readBackup(text: string) {
   const { readBackup } = await import('./backup')
@@ -60,6 +63,8 @@ export class LocalStore extends Dexie {
   audioLibrary!: EntityTable<LocalRecording, 'id'>
   timelines!: EntityTable<MediaTimeline, 'id'>
   midiTakes!: EntityTable<SavedMidiTake, 'id'>
+  presets!: EntityTable<StudioPreset, 'id'>
+  setlists!: EntityTable<PerformanceSetlist, 'id'>
 
   constructor(name = 'zyphonia') {
     super(name)
@@ -68,6 +73,7 @@ export class LocalStore extends Dexie {
     this.version(3).stores({ audioLibrary: 'id, createdAt' })
     this.version(4).stores({ timelines: 'id' })
     this.version(5).stores({ midiTakes: 'id, createdAt' })
+    this.version(6).stores({ presets: 'id, updatedAt', setlists: 'id, updatedAt' })
   }
 
   loadSettings(): Promise<Settings> {
@@ -111,6 +117,55 @@ export class LocalStore extends Dexie {
       .toArray(rows => rows.map(({ id, createdAt, events }) => ({ id, createdAt, duration: events.at(-1)?.[0] ?? 0 }))))
   }
 
+  performanceLibrary() {
+    return liveQuery(() => this.transaction('r', this.presets, this.setlists, async () => ({
+      presets: await this.presets.orderBy('updatedAt').reverse().toArray(),
+      setlists: await this.setlists.orderBy('updatedAt').reverse().toArray(),
+    })))
+  }
+
+  loadPerformance(id: string) {
+    return this.transaction('r', this.presets, this.setlists, async () => {
+      const setlist = await this.setlists.get(id)
+      if (!setlist) return undefined
+      const presets = await this.presets.bulkGet(setlist.cues.map(cue => cue.presetId))
+      const cues = setlist.cues.flatMap((cue, index) => {
+        const preset = presets[index]
+        return preset ? [{ ...cue, preset }] : []
+      })
+      if (!cues.length || cues.length !== setlist.cues.length) return undefined
+      return { title: setlist.title, cues }
+    })
+  }
+
+  async savePreset(preset: StudioPreset, editing: boolean) {
+    const { studioPresetSchema } = await import('./performance-schema')
+    const value = studioPresetSchema.parse(preset)
+    if (editing) return (await this.presets.update(value.id, value)) > 0
+    await this.presets.add(value)
+    return true
+  }
+
+  removePreset(id: string) {
+    return this.transaction('rw', this.presets, this.setlists, async () => {
+      if (await this.setlists.filter(setlist => setlist.cues.some(cue => cue.presetId === id)).first()) return false
+      await this.presets.delete(id)
+      return true
+    })
+  }
+
+  async saveSetlist(setlist: PerformanceSetlist, editing: boolean) {
+    const { performanceSetlistSchema } = await import('./performance-schema')
+    const value = performanceSetlistSchema.parse(setlist)
+    return this.transaction('rw', this.presets, this.setlists, async () => {
+      const presets = await this.presets.bulkGet(value.cues.map(cue => cue.presetId))
+      if (!presets.every(Boolean)) return false
+      if (editing) return (await this.setlists.update(value.id, value)) > 0
+      await this.setlists.add(value)
+      return true
+    })
+  }
+
   async saveAttempt(attempt: Attempt) {
     await this.attempts.put(attempt)
   }
@@ -122,17 +177,18 @@ export class LocalStore extends Dexie {
 
   async exportBackup() {
     const [{ makeBackup }, { studioMixSchema }] = await Promise.all([import('./backup'), import('./studio-mix-schema')])
-    return this.transaction('r', this.settings, this.songs, this.attempts, this.timelines, this.midiTakes, async () => {
-      const [settings, songs, attempts, timelines, midiTakes] = await Promise.all([
+    return this.transaction('r', [this.settings, this.songs, this.attempts, this.timelines, this.midiTakes, this.presets, this.setlists], async () => {
+      const [settings, songs, attempts, timelines, midiTakes, presets, setlists] = await Promise.all([
         this.readSettings(studioMixSchema), this.songs.toArray(), this.attempts.toArray(), this.timelines.toArray(), this.midiTakes.toArray(),
+        this.presets.toArray(), this.setlists.toArray(),
       ])
-      return makeBackup({ settings, songs, attempts, timelines, midiTakes })
+      return makeBackup({ settings, songs, attempts, timelines, midiTakes, presets, setlists })
     })
   }
 
   async restoreBackup(backup: LocalBackup) {
     const { studioMixSchema } = await import('./studio-mix-schema')
-    return this.transaction('rw', this.settings, this.songs, this.attempts, this.timelines, this.midiTakes, async () => {
+    return this.transaction('rw', [this.settings, this.songs, this.attempts, this.timelines, this.midiTakes, this.presets, this.setlists], async () => {
       const { midiId, timingOffsetMs, plan, instrumentId, studioMix } = await this.readSettings(studioMixSchema)
       const settings = { ...backup.settings, midiId, timingOffsetMs, plan: backup.settings.plan ?? plan,
         instrumentId: backup.settings.instrumentId ?? instrumentId, studioMix: backup.settings.studioMix ?? studioMix }
@@ -148,6 +204,12 @@ export class LocalStore extends Dexie {
       const midiTakes = backup.midiTakes ?? []
       const existingTakes = await this.midiTakes.bulkGet(midiTakes.map(item => item.id))
       await this.midiTakes.bulkAdd(midiTakes.filter((_, index) => !existingTakes[index]))
+      const presets = backup.presets ?? []
+      const setlists = backup.setlists ?? []
+      const existingPresets = await this.presets.bulkGet(presets.map(preset => preset.id))
+      await this.presets.bulkAdd(presets.filter((_, index) => !existingPresets[index]))
+      const existingSetlists = await this.setlists.bulkGet(setlists.map(setlist => setlist.id))
+      await this.setlists.bulkAdd(setlists.filter((_, index) => !existingSetlists[index]))
       await this.saveSettings(settings)
       return settings
     })

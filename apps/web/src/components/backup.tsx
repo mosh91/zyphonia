@@ -87,6 +87,10 @@ export function Backup({ ready, restore }: { ready: boolean; restore: (backup: L
           songs: t('backupSongCount', { count: preview.songs.length }),
           attempts: t('backupAttemptCount', { count: preview.attempts.length }),
         })}</p>
+        {(!!preview.presets?.length || !!preview.setlists?.length) && <p>{t('backupPerformanceCount', {
+          presets: t('backupPresetCount', { count: preview.presets?.length ?? 0 }),
+          setlists: t('backupSetlistCount', { count: preview.setlists?.length ?? 0 }),
+        })}</p>}
         <p className="field-help">{t('backupMerge')}</p>
         <div className="music-actions">
           <Button disabled={busy || !ready} onClick={() => { void confirm() }}>{t('restoreBackup')}</Button>

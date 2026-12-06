@@ -56,7 +56,7 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 ## M3 · Extend Studio for performance
 
 - [x] Mix two synth sounds with independent level and mute, layer the sounds or split the keyboard, and play transposable straight and waltz backing patterns.
-- [ ] Add presets, setlists, performance mode and preflight.
+- [x] Save named Studio presets, order cues in setlists, and play in a focused performance view with sound, MIDI and offline preflight.
 - [ ] Support an external display and evaluate audio export.
 - [ ] Validate reliability before live use.
 

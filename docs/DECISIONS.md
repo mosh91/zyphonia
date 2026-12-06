@@ -78,4 +78,12 @@ Keep the selected instrument as Studio’s primary sound. Layer mode sends each 
 
 Generate local bass and chord patterns in straight 4/4 and waltz 3/4 over a transposable I–vi–IV–V loop. Schedule quarter-note events against the audio clock and skip late beats while keeping the loop in phase. Stop sound, leaving Studio, focus loss and audio suspension cancel the backing. Generated notes go directly to the browser synth. MIDI takes capture the player’s input events.
 
-Store one current Studio mix in preferences and include it in the existing JSON backup format. Older backups preserve the destination mix. Named presets and imported backing are later work.
+Store one current Studio mix in preferences and include it in the existing JSON backup format. Older backups preserve the destination mix. ADR-023 adds named presets. Imported backing is later work.
+
+## ADR-023 · Recall a setlist from local presets
+
+A sound preset captures the primary instrument and the full Studio mix. Global sound output and MIDI input stay under device settings. A setlist orders named cues that reference presets by ID. Cue names are free text so performers can list material outside the app. Key and tempo come from the preset's backing settings.
+
+Open performance under `/studio/performance/:id`, within the route prefix already covered by the offline worker. The session reads the setlist and its presets together and freezes that snapshot until exit. Preflight checks the selected MIDI connection, browser audio state, and completeness of the saved copy for the running build. The piano lets the performer check the actual sound. These checks provide status and guidance. The performer chooses when to start.
+
+Cue changes clear active notes, sustain and backing before applying the next preset. Backing starts only on request. Leaving performance clears sound and restores the working Studio mix. Performance cue position and transport state stay in memory. The existing JSON backup merges presets and setlists by ID and validates the preset references.

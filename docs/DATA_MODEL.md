@@ -55,3 +55,9 @@ Schema version 5 adds `midiTakes` and stores the selected built-in instrument ID
 ## M3 Studio mixer
 
 Preferences include the keyboard mode, split note, second instrument, master level, channel levels and mutes, and backing pattern, key and tempo. IndexedDB keeps the existing settings store and schema version. Older profiles get a single sound, a C4 split point and straight backing in C major at 96 BPM. New backups include the validated mix. Restoring an older backup preserves the current mix. Backing playback starts only after a user gesture.
+
+## M3 presets and setlists
+
+Schema version 6 adds `presets` and `setlists`, indexed by stable IDs and the most recent edit timestamp. A preset stores a title, instrument ID and mix. A setlist stores a title and up to 50 ordered cues with stable IDs, titles and preset references. IndexedDB transactions check references when saving a setlist or removing a preset. A referenced preset can be removed after its cues are reassigned or deleted.
+
+Version 1 JSON backups can include both collections. Export includes each preset a setlist needs. Restore adds missing IDs and keeps the existing records when IDs match. Restoring a backup created before the performance library preserves the destination library. The setlist and preset snapshot, active cue and preflight results stay in memory.

@@ -20,13 +20,15 @@ function play(note: number, velocity: number, source: Exclude<NoteSource, 'midi'
 
 export function observeMusic(publish: (snapshot: MusicSnapshot) => void) {
   let frame = 0
-  const stop = router.subscribe(() => {
+  const schedule = () => {
     if (frame) return
     frame = requestAnimationFrame(() => {
       frame = 0
       publish(router.snapshot())
     })
-  })
+  }
+  const stop = router.subscribe(schedule)
+  schedule()
   return () => {
     stop()
     cancelAnimationFrame(frame)

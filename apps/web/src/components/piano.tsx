@@ -9,9 +9,9 @@ import { Button } from './ui/button'
 const shortcuts = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k']
 const accessibleKey = (key: string) => key === 'Enter' || key === ' '
 
-type Props = { range: KeyboardRange; names: NoteNames; target?: readonly number[]; exerciseRange?: boolean }
+type Props = { range: KeyboardRange; names: NoteNames; target?: readonly number[]; exerciseRange?: boolean; rangeLink?: boolean }
 
-export function Piano({ range, names, target = [], exerciseRange = false }: Props) {
+export function Piano({ range, names, target = [], exerciseRange = false, rangeLink = true }: Props) {
   const { t } = useTranslation()
   const { keys, width } = keyboardLayout(range)
   const anchor = range.low <= 60 && range.high >= 67 ? 60
@@ -137,12 +137,12 @@ export function Piano({ range, names, target = [], exerciseRange = false }: Prop
           <Button size="sm" variant="stage" aria-pressed={latching} onClick={toggleLatch}>
             <Pin data-icon="inline-start" /> {t('latch')}
           </Button>
-          <Button asChild size="sm" variant="stage">
+          {rangeLink && <Button asChild size="sm" variant="stage">
             <Link to="/settings" aria-label={t('range') + '. ' + t('rangeLabel', { low: noteName(range.low, names), high: noteName(range.high, names) })}>
               <span className="mono">{noteName(range.low, names)}–{noteName(range.high, names)}</span>
               <ArrowUpRight data-icon="inline-end" />
             </Link>
-          </Button>
+          </Button>}
         </div>
       </div>
       {exerciseRange && <p className="range-notice">{t('rangeFallback')}</p>}

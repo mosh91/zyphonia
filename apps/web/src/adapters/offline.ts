@@ -32,9 +32,10 @@ async function currentDownload(): Promise<{ name: string; files: Asset[] } | und
   return { name: data.name, files: parseOfflineManifest(data) }
 }
 
-export async function offlineStatus() {
+export async function offlineStatus(requiredAsset?: string) {
   const download = await currentDownload()
   if (!download) return { state: 'empty' as const }
+  if (requiredAsset && !download.files.some(file => file.path === requiredAsset)) return { state: 'incomplete' as const }
   const available = await Promise.all(download.files.map(file => caches.match(file.path, { cacheName: download.name })))
   if (!available.every(Boolean) || !(await navigator.serviceWorker.getRegistration('/'))?.active) {
     return { state: 'incomplete' as const }

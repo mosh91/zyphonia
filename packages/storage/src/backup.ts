@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { parseMusicXmlSource } from './musicxml-source'
 import { maxBackupBytes } from './backup-limit'
 import { studioMixSchema } from './studio-mix-schema'
+import { performanceSetlistSchema, studioPresetSchema } from './performance-schema'
 import { instruments, isKeyboardRange, maxTakeEvents, maxTakeMs, maxAbcSize, maxMidiBytes, maxMusicXmlSize, maxSongInput, parseAbc, parseSongChart, readMidiSource, validMediaCues } from '@zyphonia/music-engine'
 
 const id = z.string().min(1).max(180)
@@ -92,6 +93,11 @@ const backupSchema = z.object({
   attempts: z.array(attempt).refine(uniqueIds),
   timelines: z.array(timelineSchema).refine(uniqueIds).optional(),
   midiTakes: z.array(midiTakeSchema).refine(uniqueIds).optional(),
+  presets: z.array(studioPresetSchema).refine(uniqueIds).optional(),
+  setlists: z.array(performanceSetlistSchema).refine(uniqueIds).optional(),
+}).refine(backup => {
+  const presetIds = new Set(backup.presets?.map(preset => preset.id))
+  return backup.setlists?.every(setlist => setlist.cues.every(cue => presetIds.has(cue.presetId))) ?? true
 })
 
 export type LocalBackup = z.infer<typeof backupSchema>

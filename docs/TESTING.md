@@ -6,6 +6,10 @@ Manual target: Casio CT-S1 via USB on Mac Chromium; Windows/Linux and other supp
 
 The browser suite checks the mixer against the Web Audio signal, exercises both layers and the split point, checks backing cleanup on Stop sound and navigation, and verifies saved preferences and the Spanish mobile controls. Physical MIDI, audible audio and live reliability are **manual and unverified**. When running the Casio procedure, enable layers and use the sustain pedal on both sounds, then switch to split and play on both sides of the boundary. Start backing while playing, try Stop sound during a sustained chord, and repeat while changing tabs and disconnecting the MIDI device. Confirm disconnect releases that input’s voices and that Stop sound clears the independent backing.
 
+## M3 performance verification
+
+Browser tests cover cue ordering, reference checks, backup restore, Spanish mobile accessibility, cue transitions and panic against the Web Audio signal, and offline reload of a production setlist. To check physical performance manually, save two presets with different sounds, open their preflight and play through the intended speakers or headphones. Hold a chord and the pedal while changing cues. Verify silence until a fresh note attack, restart backing, and verify Stop sound. Repeat with a MIDI disconnect and reconnect. Record device and browser details and listen for any pops, stuck notes or timing problems. **Manual physical playback and live reliability remain unverified.**
+
 ## Local verification
 
 Use Docker Compose for tests that start or restart Zyphonia. Run the browser suite from the repository root. The `e2e` container starts its own Vite instance and runs Chromium without publishing a port. It can run alongside the interactive `web` container.

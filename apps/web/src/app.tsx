@@ -1,7 +1,7 @@
 import { BookOpen, HardDrive, PanelLeftClose, PanelLeftOpen, Piano as PianoIcon, Settings as SettingsIcon, Square, Usb, Volume2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { defaults, type LocalBackup } from '@zyphonia/storage'
 import { TimedPractice } from './components/timed-practice'
 import { StudioTools } from './components/studio-tools'
@@ -19,6 +19,8 @@ const LocalAudio = lazy(() => import('./components/local-audio'))
 const ClassicalPractice = lazy(() => import('./components/classical-practice'))
 const Catalog = lazy(() => import('./components/catalog'))
 const Songs = lazy(() => import('./components/songs'))
+const StudioLibrary = lazy(() => import('./components/studio-library'))
+const Performance = lazy(() => import('./components/performance'))
 
 const navigation = [
   { url: '/learn', key: 'learn', Icon: BookOpen },
@@ -55,7 +57,8 @@ export function App() {
   const midi = useSyncExternalStore(session.midi.subscribe, session.midi.getSnapshot)
   const audio = useSyncExternalStore(session.audio.subscribe, session.audio.getSnapshot)
   const names = settings.names === 'language' ? (i18n.language === 'es' ? 'latin' : 'american') : settings.names
-  const route = navigation.find(item => item.url === location.pathname) ?? navigation[0]
+  const performanceRoute = location.pathname.startsWith('/studio/performance/')
+  const route = navigation.find(item => location.pathname === item.url || location.pathname.startsWith(item.url + '/')) ?? navigation[0]
   const environment = { settings, names, reset }
 
   useEffect(() => {
@@ -168,9 +171,9 @@ export function App() {
   }
 
   return (
-    <div className="app-frame" data-collapsed={collapsed}>
+    <div className="app-frame" data-collapsed={collapsed} data-performance={performanceRoute}>
       <a className="skip-link" href="#workspace">{t('skip')}</a>
-      <aside className="rail">
+      {!performanceRoute && <aside className="rail">
         <NavLink to="/learn" className="brand" aria-label="Zyphonia">
           <BrandMark />
           <span className="brand-copy"><span>Zyphonia</span><small>{t('tagline')}</small></span>
@@ -187,11 +190,11 @@ export function App() {
             {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
         </div>
-      </aside>
+      </aside>}
       <div className="app-content">
         <header className="topbar">
-          <NavLink to="/learn" className="mobile-brand" aria-label="Zyphonia"><BrandMark /></NavLink>
-          <span className="workspace-label">{t(route.key)}</span>
+          {!performanceRoute && <NavLink to="/learn" className="mobile-brand" aria-label="Zyphonia"><BrandMark /></NavLink>}
+          <span className="workspace-label">{t(performanceRoute ? 'performanceMode' : route.key)}</span>
           <div className="topbar-actions">
             {canRetryMidi && <Button variant="outline" disabled={!loaded} onClick={connectMidi}>
               <Usb data-icon="inline-start" />{t(midi.status === 'idle' ? 'connect' : 'retryMidi')}
@@ -202,7 +205,9 @@ export function App() {
                   <Volume2 data-icon="inline-start" />{t(audio === 'unlocking' ? 'enablingAudio' : 'startAudio')}
                 </Button>
             )}
-            <Button variant="outline" size="icon" aria-label={t('stop')} title={t('stop')} onClick={stopSound}><Square /></Button>
+            <Button variant="outline" size={performanceRoute ? 'default' : 'icon'} aria-label={t('stop')} title={t('stop')} onClick={stopSound}>
+              <Square aria-hidden="true" />{performanceRoute && t('stop')}
+            </Button>
           </div>
         </header>
         <main ref={main} tabIndex={-1} id="workspace">
@@ -245,11 +250,20 @@ export function App() {
             <Route path="/learn/songs/classical/:excerpt" element={<Suspense fallback={<p role="status">{t('loadingScore')}</p>}><ClassicalPractice {...environment} /></Suspense>} />
             <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />
             <Route path="/studio" element={<>
-              <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>
+              <header className="workspace-intro studio-intro">
+                <div><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></div>
+                <Button asChild variant="outline"><Link to="/studio/setlists">{t('studioLibrary')}</Link></Button>
+              </header>
               <StudioTools ready={loaded && !restoring} settings={settings} update={update} />
               <Piano key={reset} range={settings.range} names={names} />
               <StudioMixer ready={loaded && !restoring} settings={settings} names={names} update={update} />
             </>} />
+            <Route path="/studio/setlists" element={<Suspense fallback={<p role="status">{t('libraryLoading')}</p>}>
+              <StudioLibrary settings={settings} ready={loaded && !restoring} update={update} />
+            </Suspense>} />
+            <Route path="/studio/performance/:id" element={<Suspense fallback={<p role="status">{t('libraryLoading')}</p>}>
+              <Performance {...environment} ready={loaded && !restoring} />
+            </Suspense>} />
             <Route path="/settings" element={<>
               <SettingsScreen key={`${loaded}:${settingsRevision}`} ready={loaded && !restoring} settings={settings} names={names} update={update} />
               <Backup ready={loaded && !restoring} restore={restoreBackup} />

@@ -73,3 +73,16 @@ it('round-trips a Studio mix and accepts a backup made before the mixer', () => 
   delete backup.settings.studioMix
   expect(readBackup(JSON.stringify(backup))).toEqual(backup)
 })
+
+it('round-trips ordered performance cues and validates their preset references', () => {
+  const preset = { id: 'synth', title: 'Keys', instrumentId: defaults.instrumentId, studioMix: defaults.studioMix, updatedAt: song.createdAt }
+  const cue = { id: 'one', title: 'Opening', presetId: preset.id }
+  const setlist = { id: 'set', title: 'Evening', cues: [cue, { ...cue, id: 'two', title: 'Finale' }], updatedAt: song.createdAt }
+  const backup = makeBackup({ settings: defaults, songs: [], attempts: [], presets: [preset], setlists: [setlist] })
+  expect(readBackup(JSON.stringify(backup))).toEqual(backup)
+  expect(readBackup(JSON.stringify({ ...backup, presets: [] }))).toBeUndefined()
+  expect(readBackup(JSON.stringify({ ...backup, presets: [preset, preset] }))).toBeUndefined()
+  expect(readBackup(JSON.stringify({ ...backup, setlists: [{ ...setlist, cues: [cue, cue] }] }))).toBeUndefined()
+  expect(readBackup(JSON.stringify({ ...backup, setlists: [{ ...setlist, cues: [] }] }))).toBeUndefined()
+  expect(readBackup(JSON.stringify({ ...backup, setlists: [{ ...setlist, id: '../set' }] }))).toBeUndefined()
+})

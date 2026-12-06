@@ -43,14 +43,14 @@ export class ToneOutput implements AudioOutput {
     this.instrument = instrument
   }
 
-  setStudioMix(mix?: StudioMix) {
+  setStudioMix(mix?: StudioMix, transition: 'ramp' | 'immediate' = 'ramp') {
     const previous = this.studioMix
     this.studioMix = mix
     if (!mix || previous?.mode !== mix.mode ||
       (mix.mode === 'split' && previous.splitNote !== mix.splitNote) ||
       (mix.mode !== 'single' && previous.secondInstrumentId !== mix.secondInstrumentId)) this.clearKeyboard()
     if (!mix) this.stopBacking()
-    this.applyMixLevels()
+    this.applyMixLevels(transition)
   }
 
   setEnabled(enabled: boolean) {
@@ -271,14 +271,19 @@ export class ToneOutput implements AudioOutput {
     this.publish('locked')
   }
 
-  private applyMixLevels() {
+  private applyMixLevels(transition: 'ramp' | 'immediate') {
     if (!this.buses) return
     const mix = this.studioMix
     const { master, primary, secondary, backing } = this.buses
-    master.gain.rampTo((mix?.master ?? 100) / 100, 0.02)
-    primary.gain.rampTo(mix ? channelGain(mix.primary) : 1, 0.02)
-    secondary.gain.rampTo(mix ? channelGain(mix.secondary) : 1, 0.02)
-    backing.gain.rampTo(mix ? channelGain(mix.backing) : 1, 0.02)
+    const time = immediate()
+    const set = (bus: Gain, value: number) => {
+      if (transition === 'immediate') bus.gain.cancelScheduledValues(time).setValueAtTime(value, time)
+      else bus.gain.rampTo(value, 0.02)
+    }
+    set(master, (mix?.master ?? 100) / 100)
+    set(primary, mix ? channelGain(mix.primary) : 1)
+    set(secondary, mix ? channelGain(mix.secondary) : 1)
+    set(backing, mix ? channelGain(mix.backing) : 1)
   }
 
   private clearKeyboard() {
