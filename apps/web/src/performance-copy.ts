@@ -32,6 +32,15 @@ export const enPerformance = {
   backupPerformanceCount: '{{presets}} and {{setlists}}',
   backupPresetCount: '{{count}} preset', backupPresetCount_other: '{{count}} presets',
   backupSetlistCount: '{{count}} setlist', backupSetlistCount_other: '{{count}} setlists',
+  externalDisplay: 'External display', openDisplay: 'Open external display', closeDisplay: 'Close external display',
+  displayOpening: 'Connecting to the display…', displayOpenHelp: 'Display connected. Move it to your second screen and return focus here to play.',
+  displayUnresponsive: 'The display did not respond. Close it and try opening it again.',
+  displayClosed: 'Display closed.', displayBlocked: 'The display window was blocked. Allow pop-ups for Zyphonia and try again.',
+  displayUnsupported: 'This browser cannot connect to an external display.',
+  displayWaiting: 'Waiting for the performance window…', displayInvalid: 'Open the external display from a setlist’s performance window.',
+  displayLost: 'Connection lost. Return to the performance window or reopen the display.',
+  displayEnded: 'Performance ended. You can close this window.',
+  displayUpcoming: 'Up next', displayLastCue: 'Final cue',
 } as const
 
 export const esPerformance: Record<keyof typeof enPerformance, string> = {
@@ -68,4 +77,13 @@ export const esPerformance: Record<keyof typeof enPerformance, string> = {
   backupPerformanceCount: '{{presets}} y {{setlists}}',
   backupPresetCount: '{{count}} preajuste', backupPresetCount_other: '{{count}} preajustes',
   backupSetlistCount: '{{count}} repertorio', backupSetlistCount_other: '{{count}} repertorios',
+  externalDisplay: 'Pantalla externa', openDisplay: 'Abrir pantalla externa', closeDisplay: 'Cerrar pantalla externa',
+  displayOpening: 'Conectando con la pantalla…', displayOpenHelp: 'Pantalla conectada. Muévela al segundo monitor y vuelve aquí para tocar.',
+  displayUnresponsive: 'La pantalla no respondió. Ciérrala e intenta abrirla de nuevo.',
+  displayClosed: 'Pantalla cerrada.', displayBlocked: 'Se bloqueó la ventana. Permite las ventanas emergentes de Zyphonia e inténtalo de nuevo.',
+  displayUnsupported: 'Este navegador no puede conectarse a una pantalla externa.',
+  displayWaiting: 'Esperando la ventana de interpretación…', displayInvalid: 'Abre la pantalla externa desde la ventana de interpretación de un repertorio.',
+  displayLost: 'Se perdió la conexión. Vuelve a la ventana de interpretación o abre de nuevo la pantalla.',
+  displayEnded: 'La interpretación terminó. Puedes cerrar esta ventana.',
+  displayUpcoming: 'Sigue', displayLastCue: 'Última entrada',
 }

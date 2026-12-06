@@ -6,6 +6,7 @@ import { pitchClassName, type NoteNames } from '@zyphonia/music-engine'
 import type { LocalStore, Settings, StudioPreset } from '@zyphonia/storage'
 import { offlineStatus, supportsOffline } from '../adapters/offline'
 import { session } from '../session'
+import { DisplayControl } from './display-control'
 import { Piano } from './piano'
 import { Button } from './ui/button'
 
@@ -72,7 +73,7 @@ function PerformanceBacking({ preset, names }: { preset: StudioPreset; names: No
 }
 
 function PerformanceSession({ setlist, settings, names, reset }: PerformanceProps & { setlist: LoadedSetlist }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [running, setRunning] = useState(false)
   const [position, setPosition] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -101,7 +102,12 @@ function PerformanceSession({ setlist, settings, names, reset }: PerformanceProp
   }
 
   return <>
-    <div className="learn-return"><Link className="text-action" to="/studio/setlists">{t(running ? 'exitPerformance' : 'studioLibrary')}</Link></div>
+    <div className="learn-return performance-navigation">
+      <Link className="text-action" to="/studio/setlists">{t(running ? 'exitPerformance' : 'studioLibrary')}</Link>
+      <DisplayControl cue={{ setlist: setlist.title, current: cue.title, upcoming: nextCue?.title ?? null,
+        position: position + 1, total: setlist.cues.length, performing: running,
+        language: i18n.language === 'es' ? 'es' : 'en', theme: settings.theme }} />
+    </div>
     <div className="performance-layout">
       <div className="performance-main">
         <header className="workspace-intro performance-intro">

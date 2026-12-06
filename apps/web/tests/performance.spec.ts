@@ -107,8 +107,15 @@ test('checks the current offline build and reloads a performance offline', async
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByText('This build is available offline.')).toBeVisible()
+  const opened = context.waitForEvent('page')
+  await page.getByRole('button', { name: 'Open external display' }).click()
+  const display = await opened
+  await expect(display.getByRole('heading', { name: 'First song' })).toBeVisible()
+  await page.bringToFront()
   await page.getByRole('button', { name: 'Start performance' }).click()
   await expect(page.getByRole('heading', { name: 'First song' })).toBeVisible()
+  await expect(display.getByText('Preflight', { exact: true })).toHaveCount(0)
+  await display.close()
 })
 
 test('restores a performance library into a fresh profile and opens it in Spanish on mobile', async ({ page, browser }) => {
@@ -142,4 +149,103 @@ test('restores a performance library into a fresh profile and opens it in Spanis
   } finally {
     await fresh.close()
   }
+})
+
+test('mirrors cues read-only, recovers after the display reloads, and clears it on exit', async ({ page, context }) => {
+  await page.clock.install()
+  await context.addInitScript(() => {
+    if (location.pathname !== '/studio/display') return
+    const init = AudioContext
+    window.AudioContext = class extends init {
+      constructor(options?: AudioContextOptions) {
+        super(options)
+        document.documentElement.dataset.displayAudio = 'opened'
+      }
+    }
+    const open = IDBFactory.prototype.open
+    IDBFactory.prototype.open = function (...args) {
+      document.documentElement.dataset.displayStorage = 'opened'
+      return Reflect.apply(open, this, args) as IDBOpenDBRequest
+    }
+  })
+  await page.goto('/settings')
+  await page.getByLabel('Theme').selectOption('dark')
+  await page.getByRole('link', { name: 'Studio', exact: true }).click()
+  await savePreset(page, 'Main keys')
+  await newSetlist(page, 'Evening recital')
+  await addCue(page, 1, 'Opening prelude')
+  await addCue(page, 2, 'Closing waltz')
+  await page.getByRole('button', { name: 'Save setlist' }).click()
+  await page.getByRole('link', { name: 'Open preflight' }).click()
+
+  const openDisplay = page.getByRole('button', { name: 'Open external display' })
+  await page.evaluate(() => {
+    const open = window.open
+    window.open = () => {
+      window.open = open
+      return null
+    }
+  })
+  await openDisplay.click()
+  await expect(page.getByText(/The display window was blocked/)).toBeVisible()
+  const opened = context.waitForEvent('page')
+  await openDisplay.click()
+  const display = await opened
+  await expect(display.getByRole('heading', { name: 'Opening prelude' })).toBeVisible()
+  await expect(display.getByText('Closing waltz', { exact: true })).toBeVisible()
+  await expect(display.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(display.getByRole('button')).toHaveCount(0)
+  await expect(display.locator('html[data-display-audio], html[data-display-storage]')).toHaveCount(0)
+  expect(await display.evaluate(() => window.opener === null)).toBe(true)
+  await expect(page.getByText(/Display connected/)).toBeVisible()
+
+  await page.bringToFront()
+  await page.getByRole('button', { name: 'Start performance' }).click()
+  await page.getByRole('button', { name: 'Next cue' }).click()
+  await expect(display.getByRole('heading', { name: 'Closing waltz' })).toBeVisible()
+  await expect(display.getByText('Final cue')).toBeVisible()
+  const displayUrl = display.url()
+  await display.goto('/studio/display')
+  await expect(display.getByText(/Open the external display from a setlist/)).toBeVisible()
+  await page.clock.fastForward(8500)
+  await expect(page.getByText(/The display did not respond/)).toBeVisible()
+  await display.goto(displayUrl)
+  await expect(page.getByText(/Display connected/)).toBeVisible()
+  await display.reload()
+  await expect(display.getByRole('heading', { name: 'Closing waltz' })).toBeVisible()
+  await display.setViewportSize({ width: 390, height: 844 })
+  expect(await display.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  expect((await new AxeBuilder({ page: display }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([])
+
+  await display.close()
+  await expect(page.getByText('Display closed.')).toBeVisible()
+  const reopened = context.waitForEvent('page')
+  await openDisplay.click()
+  const secondDisplay = await reopened
+  await expect(secondDisplay.getByRole('heading', { name: 'Closing waltz' })).toBeVisible()
+  await page.bringToFront()
+  await page.getByRole('link', { name: 'Exit performance' }).click()
+  await expect(secondDisplay.getByText('Performance ended. You can close this window.')).toBeVisible()
+  await expect(secondDisplay.getByRole('heading', { name: 'Closing waltz' })).toHaveCount(0)
+})
+
+test('clears stale cue text when the display no longer receives updates and recovers on a fresh snapshot', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/studio/display#3b8c9281-e51f-41a6-8b09-7e9608913763')
+  await expect(page.getByText('Waiting for the performance window…')).toBeVisible()
+  async function publish(title: string) {
+    await page.evaluate(current => {
+      const channel = new BroadcastChannel('zyphonia-performance-v1:' + location.hash.slice(1))
+      channel.postMessage({ version: 1, type: 'cue', cue: { setlist: 'Test recital', current, upcoming: null,
+        position: 1, total: 1, performing: true, language: 'en', theme: 'system' } })
+      channel.close()
+    }, title)
+  }
+  await publish('First cue')
+  await expect(page.getByRole('heading', { name: 'First cue' })).toBeVisible()
+  await page.clock.fastForward(8500)
+  await expect(page.getByText(/Connection lost/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'First cue' })).toHaveCount(0)
+  await publish('Resumed cue')
+  await expect(page.getByRole('heading', { name: 'Resumed cue' })).toBeVisible()
 })

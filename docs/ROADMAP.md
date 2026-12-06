@@ -57,7 +57,7 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 
 - [x] Mix two synth sounds with independent level and mute, layer the sounds or split the keyboard, and play transposable straight and waltz backing patterns.
 - [x] Save named Studio presets, order cues in setlists, and play in a focused performance view with sound, MIDI and offline preflight.
-- [ ] Support an external display and evaluate audio export.
+- [x] Mirror setlist cues in a read-only external display and evaluate browser audio capture and offline WAV rendering. [Audio export decision](DECISIONS.md#adr-025--evaluate-local-audio-export-from-the-studio-master)
 - [ ] Validate reliability before live use.
 
 ## M4 · Add optional sync and sharing

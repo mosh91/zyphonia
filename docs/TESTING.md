@@ -10,6 +10,12 @@ The browser suite checks the mixer against the Web Audio signal, exercises both 
 
 Browser tests cover cue ordering, reference checks, backup restore, Spanish mobile accessibility, cue transitions and panic against the Web Audio signal, and offline reload of a production setlist. To check physical performance manually, save two presets with different sounds, open their preflight and play through the intended speakers or headphones. Hold a chord and the pedal while changing cues. Verify silence until a fresh note attack, restart backing, and verify Stop sound. Repeat with a MIDI disconnect and reconnect. Record device and browser details and listen for any pops, stuck notes or timing problems. **Manual physical playback and live reliability remain unverified.**
 
+## M3 external display and audio export evaluation
+
+The browser suite covers popup denial and retry, viewer reload and closure, stale cue recovery, performance exit, and opening the display from a production build while offline. The export probes check an actual WebM/Opus capture of Studio backing and an independent offline PCM/WAV round trip in the Compose Chromium build. [Audio export decision](DECISIONS.md#adr-025--evaluate-local-audio-export-from-the-studio-master)
+
+For manual display verification, open the window during preflight and move it to a physical second monitor. Return focus to the performance window and test MIDI with backing. Confirm both windows show the right cue after advancing. Test Stop sound, display closure and reopening, and physical cable disconnect and reconnect. Confirm that moving focus away clears audio and returning focus lets you play fresh notes. Record the browser, OS, display configuration and observations. **Physical dual-display use, audible playback and stage reliability remain unverified.**
+
 ## Local verification
 
 Use Docker Compose for tests that start or restart Zyphonia. Run the browser suite from the repository root. The `e2e` container starts its own Vite instance and runs Chromium without publishing a port. It can run alongside the interactive `web` container.

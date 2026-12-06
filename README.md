@@ -19,6 +19,8 @@ In **Studio → Mixer**, adjust the master level and mute or level of each sound
 
 In **Studio → Presets and setlists**, name and save the current mix, then build a setlist from named cues that use those presets. **Open preflight** checks browser audio, MIDI input, and whether the current app build is available offline. Play a key to check your sound, then choose **Start performance**. Use **Previous cue** and **Next cue** to change presets and **Start backing** when you want accompaniment for the active cue. **Exit performance** returns to the library. Local backups include presets and setlists.
 
+In preflight or performance mode, choose **Open external display** to show the current and next cue in a read-only window. Move it to a second screen using your browser or system controls, then return focus to the performance window to play. Allow pop-ups for Zyphonia if the browser blocks the window.
+
 In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. Use **Import MIDI** for pitched tracks, **Import ABC** for single-voice tunes, and **Import MusicXML** for parts in an uncompressed score. These imports save the original content locally and offer patient practice in sections. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
 
 In **Learn → Songs → Local audio**, import a browser-playable MP3 or WAV up to 50 MiB. Use the player to seek or change speed while you practice. **Download original** saves a separate copy of a recording. Audio files stay in the current browser profile and are outside the JSON backup.
