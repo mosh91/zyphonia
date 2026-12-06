@@ -59,3 +59,17 @@ it('round-trips the synth choice and MIDI takes, and rejects malformed MIDI mess
   expect(restored?.midiTakes).toEqual(midiTakes)
   expect(readBackup(JSON.stringify({ ...backup, midiTakes: [{ ...midiTakes[0], events: [[4, 0x90, 60, 90], [1, 0xf0, 60, 0]] }] }))).toBeUndefined()
 })
+
+it('round-trips a Studio mix and accepts a backup made before the mixer', () => {
+  const studioMix = { ...defaults.studioMix, mode: 'split' as const, splitNote: 64, master: 75,
+    secondInstrumentId: 'square' as const, primary: { level: 90, muted: true },
+    backing: { ...defaults.studioMix.backing, pattern: 'waltz' as const, bpm: 111, key: 3 } }
+  const backup = makeBackup({ settings: { ...defaults, studioMix }, songs: [], attempts: [] })
+  expect(readBackup(JSON.stringify(backup))?.settings.studioMix).toEqual(studioMix)
+  for (const invalid of [{ ...studioMix, splitNote: 128 }, { ...studioMix, master: -1 },
+    { ...studioMix, backing: { ...studioMix.backing, bpm: 221 } }]) {
+    expect(readBackup(JSON.stringify({ ...backup, settings: { ...backup.settings, studioMix: invalid } }))).toBeUndefined()
+  }
+  delete backup.settings.studioMix
+  expect(readBackup(JSON.stringify(backup))).toEqual(backup)
+})

@@ -15,6 +15,8 @@ pnpm dev
 
 Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exercise. In **Studio**, choose a synth sound, then play a MIDI device or use the virtual piano. **Record MIDI** saves a take on this device when you stop. **Download MIDI** exports a standard `.mid` file. Focus a piano key to play with the computer keyboard. In **Settings**, choose the note names, theme, language, keyboard range and sound output. Preferences and completed attempts are stored by browser profile and origin.
 
+In **Studio → Mixer**, adjust the master level and mute or level of each sound. **Layer sounds** plays both instruments together. **Split keyboard** assigns lower notes to the second instrument and starts the primary instrument at the split point. Choose a major key and tempo to loop a straight or waltz backing pattern. Mixer settings are saved on this device and included in local backups. **Stop sound** silences the keys and backing together.
+
 In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. Use **Import MIDI** for pitched tracks, **Import ABC** for single-voice tunes, and **Import MusicXML** for parts in an uncompressed score. These imports save the original content locally and offer patient practice in sections. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
 
 In **Learn → Songs → Local audio**, import a browser-playable MP3 or WAV up to 50 MiB. Use the player to seek or change speed while you practice. **Download original** saves a separate copy of a recording. Audio files stay in the current browser profile and are outside the JSON backup.

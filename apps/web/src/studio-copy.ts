@@ -10,6 +10,17 @@ export const enStudio = {
   takeRemove: 'Remove take', takeRemoveConfirm: 'Remove this MIDI take from this device?',
   takeConfirmRemove: 'Remove MIDI take', takeRemoved: 'MIDI take removed.',
   takeRemoveError: 'The MIDI take could not be removed.',
+  studioMixer: 'Mixer', keyboardMix: 'Keyboard sounds', keyboardMode: 'Keyboard mode',
+  keyboardMode_single: 'Single sound', keyboardMode_layer: 'Layer sounds', keyboardMode_split: 'Split keyboard',
+  secondSound: 'Second instrument', splitNote: 'Split point',
+  splitHelp: 'The second sound plays below {{note}}. The primary sound starts at {{note}}.',
+  masterLevel: 'Master level', primaryLevel: 'Primary sound level', secondaryLevel: 'Second sound level', backingLevel: 'Backing level',
+  mute: 'Mute', muteChannel: 'Mute {{name}}',
+  backingPattern: 'Backing pattern', pattern: 'Pattern', backingKey: 'Major key',
+  backing_straight: 'Straight (4/4)', backing_waltz: 'Waltz (3/4)', backingProgression: 'Four bars loop through I–vi–IV–V.',
+  startBacking: 'Start backing', stopBacking: 'Stop backing', backingStarting: 'Starting backing…', backingPlaying: 'Backing is playing.',
+  backingError: 'Backing could not start. Enable sound and try again.',
+  mixerNeedsSynth: 'Choose Zyphonia synth or Both sounds in Settings to use the mixer and backing.',
 } as const
 
 export const esStudio: Record<keyof typeof enStudio, string> = {
@@ -24,4 +35,15 @@ export const esStudio: Record<keyof typeof enStudio, string> = {
   takeRemove: 'Quitar toma', takeRemoveConfirm: '¿Quitar esta toma MIDI de este dispositivo?',
   takeConfirmRemove: 'Quitar toma MIDI', takeRemoved: 'Toma MIDI eliminada.',
   takeRemoveError: 'No se pudo quitar la toma MIDI.',
+  studioMixer: 'Mezclador', keyboardMix: 'Sonidos del teclado', keyboardMode: 'Modo del teclado',
+  keyboardMode_single: 'Un sonido', keyboardMode_layer: 'Superponer sonidos', keyboardMode_split: 'Dividir el teclado',
+  secondSound: 'Segundo instrumento', splitNote: 'Punto de división',
+  splitHelp: 'El segundo sonido se toca por debajo de {{note}}. El sonido principal empieza en {{note}}.',
+  masterLevel: 'Nivel general', primaryLevel: 'Nivel del sonido principal', secondaryLevel: 'Nivel del segundo sonido', backingLevel: 'Nivel del acompañamiento',
+  mute: 'Silenciar', muteChannel: 'Silenciar {{name}}',
+  backingPattern: 'Patrón de acompañamiento', pattern: 'Patrón', backingKey: 'Tonalidad mayor',
+  backing_straight: 'Ritmo regular (4/4)', backing_waltz: 'Vals (3/4)', backingProgression: 'Se repiten cuatro compases con la progresión I–vi–IV–V.',
+  startBacking: 'Iniciar acompañamiento', stopBacking: 'Detener acompañamiento', backingStarting: 'Iniciando acompañamiento…', backingPlaying: 'Acompañamiento en curso.',
+  backingError: 'No se pudo iniciar el acompañamiento. Activa el sonido e inténtalo de nuevo.',
+  mixerNeedsSynth: 'En Ajustes, elige el sintetizador de Zyphonia o Ambos sonidos para usar el mezclador y el acompañamiento.',
 }

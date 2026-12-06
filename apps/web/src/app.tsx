@@ -5,6 +5,7 @@ import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { defaults, type LocalBackup } from '@zyphonia/storage'
 import { TimedPractice } from './components/timed-practice'
 import { StudioTools } from './components/studio-tools'
+import { StudioMixer } from './components/studio-mixer'
 import { Piano } from './components/piano'
 import { Backup } from './components/backup'
 import { ChordExplorer, Diagnostic, LearnNavigation, Lessons } from './components/learn'
@@ -247,6 +248,7 @@ export function App() {
               <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>
               <StudioTools ready={loaded && !restoring} settings={settings} update={update} />
               <Piano key={reset} range={settings.range} names={names} />
+              <StudioMixer ready={loaded && !restoring} settings={settings} names={names} update={update} />
             </>} />
             <Route path="/settings" element={<>
               <SettingsScreen key={`${loaded}:${settingsRevision}`} ready={loaded && !restoring} settings={settings} names={names} update={update} />

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { parseMusicXmlSource } from './musicxml-source'
 import { maxBackupBytes } from './backup-limit'
+import { studioMixSchema } from './studio-mix-schema'
 import { instruments, isKeyboardRange, maxTakeEvents, maxTakeMs, maxAbcSize, maxMidiBytes, maxMusicXmlSize, maxSongInput, parseAbc, parseSongChart, readMidiSource, validMediaCues } from '@zyphonia/music-engine'
 
 const id = z.string().min(1).max(180)
@@ -39,6 +40,7 @@ const planSchema = z.object({
 export type PlanPreferences = z.infer<typeof planSchema>
 
 const preferences = z.object({
+  studioMix: studioMixSchema.optional(),
   plan: planSchema.optional(),
   instrumentId: z.literal(instruments.map(item => item.id)).optional(),
   language: z.enum(['system', 'en', 'es']),

@@ -55,7 +55,7 @@ February 2027 remains the repertoire practice target. The initial charts are ava
 
 ## M3 · Extend Studio for performance
 
-- [ ] Add mixer controls, layers, split and backing patterns.
+- [x] Mix two synth sounds with independent level and mute, layer the sounds or split the keyboard, and play transposable straight and waltz backing patterns.
 - [ ] Add presets, setlists, performance mode and preflight.
 - [ ] Support an external display and evaluate audio export.
 - [ ] Validate reliability before live use.

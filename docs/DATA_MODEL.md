@@ -51,3 +51,7 @@ The catalog offers one optional download containing the application and its six 
 ## M2 instrument and MIDI take storage
 
 Schema version 5 adds `midiTakes` and stores the selected built-in instrument ID in preferences. Older profiles default to Triangle keys. Each take has a stable ID, a UTC completion timestamp and a bounded list of timestamped MIDI channel messages. Backup validation checks message types, byte ranges and timestamp order. Backups preserve instrument choice and merge MIDI takes by missing ID.
+
+## M3 Studio mixer
+
+Preferences include the keyboard mode, split note, second instrument, master level, channel levels and mutes, and backing pattern, key and tempo. IndexedDB keeps the existing settings store and schema version. Older profiles get a single sound, a C4 split point and straight backing in C major at 96 BPM. New backups include the validated mix. Restoring an older backup preserves the current mix. Backing playback starts only after a user gesture.

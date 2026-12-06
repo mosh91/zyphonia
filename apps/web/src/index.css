@@ -432,3 +432,26 @@ input[aria-invalid="true"] { border-color: var(--error); }
 .studio-tools .music-controls { margin-bottom: 8px; }
 .studio-tools .field-help:empty { display: none; }
 .studio-takes li { display: grid; gap: 8px; }
+.studio-mixer { margin-block: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+.studio-mixer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.studio-mixer-heading h2 { font-size: 1.2rem; }
+.studio-master { flex: 0 1 224px; min-width: 0; }
+.studio-mixer > .field-help { margin-bottom: 12px; }
+.studio-mixer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.studio-mixer-group { min-width: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+.studio-mixer-group legend { padding-inline-end: 12px; font-size: 0.92rem; font-weight: 650; }
+.studio-mixer-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-block: 4px 8px; }
+.studio-mixer-fields > label { display: grid; gap: 6px; flex: 1 1 132px; min-width: 0; font-size: 0.84rem; }
+.studio-channel-list { margin-block: 10px; }
+.studio-channel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.studio-level { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding-block: 6px 2px; font-size: 0.84rem; }
+.studio-level-value { color: var(--muted); font-variant-numeric: tabular-nums; }
+.studio-level input[type="range"] { grid-column: 1 / -1; min-height: 28px; padding: 0; border: 0; background: transparent; accent-color: var(--action); }
+.studio-mute { display: inline-flex; align-items: center; gap: 6px; padding-inline: 4px; min-height: 36px; font-size: 0.8rem; }
+.studio-mute input { width: 18px; min-height: 18px; accent-color: var(--action); }
+.studio-backing-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.studio-backing-actions p:empty { display: none; }
+
+@media (max-width: 800px) {
+  .studio-mixer-columns { grid-template-columns: minmax(0, 1fr); }
+}

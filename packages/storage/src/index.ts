@@ -1,7 +1,9 @@
 import Dexie, { liveQuery, type EntityTable } from 'dexie'
-import { instrumentFor, isKeyboardRange, type InstrumentId, type KeyboardRange, type NoteNames } from '@zyphonia/music-engine'
+import { defaultStudioMix, instrumentFor, isKeyboardRange, type InstrumentId, type KeyboardRange, type NoteNames, type StudioMix } from '@zyphonia/music-engine'
 
 import type { LocalBackup, LocalSong, MediaTimeline, PlanPreferences, SavedMidiTake } from './backup'
+
+type StudioMixSchema = typeof import('./studio-mix-schema').studioMixSchema
 
 export type { LocalBackup, LocalSong, MediaTimeline, SavedMidiTake } from './backup'
 export { maxBackupBytes } from './backup-limit'
@@ -18,6 +20,7 @@ export type Settings = {
   range: KeyboardRange
   audio: 'software' | 'hardware' | 'both'
   instrumentId: InstrumentId
+  studioMix: StudioMix
   plan: PlanPreferences
   timingOffsetMs: number
   midiId: string
@@ -44,7 +47,7 @@ export type LocalRecording = {
 export type LocalRecordingInfo = Omit<LocalRecording, 'audio'>
 
 export const defaults: Settings = {
-  plan: { minutes: 30, focus: 'balanced' },
+  plan: { minutes: 30, focus: 'balanced' }, studioMix: defaultStudioMix,
   language: 'system', theme: 'system', names: 'language',
   range: { low: 48, high: 72 }, audio: 'software', instrumentId: 'triangle', midiId: '', timingOffsetMs: 0,
 }
@@ -67,10 +70,18 @@ export class LocalStore extends Dexie {
     this.version(5).stores({ midiTakes: 'id, createdAt' })
   }
 
-  async loadSettings(): Promise<Settings> {
+  loadSettings(): Promise<Settings> {
+    return this.readSettings()
+  }
+
+  private async readSettings(mixSchema?: StudioMixSchema): Promise<Settings> {
     const record = await this.settings.get('preferences')
     const settings = { ...defaults, ...record?.value }
-    return { ...settings, instrumentId: instrumentFor(settings.instrumentId).id, range: isKeyboardRange(settings.range) ? settings.range : defaults.range }
+    const storedMix = record?.value.studioMix
+    const schema = storedMix === undefined ? undefined : mixSchema ?? (await import('./studio-mix-schema')).studioMixSchema
+    return { ...settings, instrumentId: instrumentFor(settings.instrumentId).id,
+      studioMix: schema?.safeParse(storedMix).data ?? defaultStudioMix,
+      range: isKeyboardRange(settings.range) ? settings.range : defaults.range }
   }
 
   async saveSettings(value: Settings) {
@@ -110,19 +121,21 @@ export class LocalStore extends Dexie {
   }
 
   async exportBackup() {
-    const { makeBackup } = await import('./backup')
+    const [{ makeBackup }, { studioMixSchema }] = await Promise.all([import('./backup'), import('./studio-mix-schema')])
     return this.transaction('r', this.settings, this.songs, this.attempts, this.timelines, this.midiTakes, async () => {
       const [settings, songs, attempts, timelines, midiTakes] = await Promise.all([
-        this.loadSettings(), this.songs.toArray(), this.attempts.toArray(), this.timelines.toArray(), this.midiTakes.toArray(),
+        this.readSettings(studioMixSchema), this.songs.toArray(), this.attempts.toArray(), this.timelines.toArray(), this.midiTakes.toArray(),
       ])
       return makeBackup({ settings, songs, attempts, timelines, midiTakes })
     })
   }
 
-  restoreBackup(backup: LocalBackup) {
+  async restoreBackup(backup: LocalBackup) {
+    const { studioMixSchema } = await import('./studio-mix-schema')
     return this.transaction('rw', this.settings, this.songs, this.attempts, this.timelines, this.midiTakes, async () => {
-      const { midiId, timingOffsetMs, plan, instrumentId } = await this.loadSettings()
-      const settings = { ...backup.settings, midiId, timingOffsetMs, plan: backup.settings.plan ?? plan, instrumentId: backup.settings.instrumentId ?? instrumentId }
+      const { midiId, timingOffsetMs, plan, instrumentId, studioMix } = await this.readSettings(studioMixSchema)
+      const settings = { ...backup.settings, midiId, timingOffsetMs, plan: backup.settings.plan ?? plan,
+        instrumentId: backup.settings.instrumentId ?? instrumentId, studioMix: backup.settings.studioMix ?? studioMix }
       const [songs, attempts] = await Promise.all([
         this.songs.bulkGet(backup.songs.map(song => song.id)),
         this.attempts.bulkGet(backup.attempts.map(attempt => attempt.id)),

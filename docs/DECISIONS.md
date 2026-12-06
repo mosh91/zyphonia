@@ -71,3 +71,11 @@ Record normalized note and sustain messages from Studio input. Preserve channel 
 ## ADR-021 · Hot-reload Docker source with bind mounts
 
 Mount web and workspace source directories read-only into the development container. Enable polling in that container so file changes on the host reach Vite consistently. Keep dependencies in the built image and run end-to-end tests from the separate image. The web startup command enables hot reload without a separate watcher command.
+
+## ADR-022 · Mix two synth parts and generated backing in Studio
+
+Keep the selected instrument as Studio’s primary sound. Layer mode sends each note to both sounds. Split mode sends notes below the chosen pitch to the second sound, including when that pitch falls outside the visible piano range. Changing a sound or switching the routing clears the browser’s held voices. Subsequent note attacks use the new routing. Independent channel gains and a master gain feed the existing limiter. Learn uses its usual instrument level.
+
+Generate local bass and chord patterns in straight 4/4 and waltz 3/4 over a transposable I–vi–IV–V loop. Schedule quarter-note events against the audio clock and skip late beats while keeping the loop in phase. Stop sound, leaving Studio, focus loss and audio suspension cancel the backing. Generated notes go directly to the browser synth. MIDI takes capture the player’s input events.
+
+Store one current Studio mix in preferences and include it in the existing JSON backup format. Older backups preserve the destination mix. Named presets and imported backing are later work.
