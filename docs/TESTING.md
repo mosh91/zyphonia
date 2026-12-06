@@ -22,7 +22,7 @@ For an interactive test, start `web` and open [localhost:5173](http://localhost:
 docker compose up --build --wait web
 ```
 
-When the test calls for an app restart, restart the container and wait for Vite to respond before reloading the same page. Keep the browser profile, hostname and port the same when checking saved data. If files changed outside a Compose Watch session, rerun the build command above to pick up those changes.
+When the test calls for an app restart, restart the container and wait for Vite to respond before reloading the same page. Keep the browser profile, hostname and port the same when checking saved data. The running web service watches bind-mounted source directories. Rebuild for dependency, container or Vite configuration changes.
 
 ```sh
 docker compose restart web
@@ -85,3 +85,9 @@ Unit tests verify the playable pitch sequences and written measure lengths. Dock
 ## M2 catalog and offline checks
 
 The Docker browser suite runs Vite preview on a second loopback port after building the app. Tests confirm the catalog’s six source links, start a fresh browser tab with the network disabled, open the catalog and both types of repertoire, and render the score using the saved font and JavaScript. They also cover removal, a failed refresh that preserves the previous copy, and incomplete cache detection. The offline catalog is checked with axe at mobile width.
+
+## M2 Studio and Docker hot reload checks
+
+Unit and integration tests cover instrument manifest resolution, router input capture, MIDI channel and velocity preservation, held notes, pedal cleanup and backup validation. Docker Chromium records a take, checks the instrument choice after reload, exports and reimports the MIDI file and verifies confirmed removal. Physical MIDI and audio remain pending manual verification.
+
+For hot reload, start the Docker web service with the normal startup command. Open Studio in a browser, edit a Studio React component under `apps/web/src` and observe the updated page in the existing tab. Check that the container remains running. The isolated Docker Chromium check verified a Vite WebSocket update and an unchanged page navigation timestamp.

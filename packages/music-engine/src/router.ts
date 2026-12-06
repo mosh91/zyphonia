@@ -11,14 +11,22 @@ type Channel = EventOrigin & { sustain: boolean; notes: Map<number, Press> }
 export type NoteState = { note: number; held: boolean; velocity: number }
 export type MusicSnapshot = { notes: NoteState[]; sustain: boolean }
 
+type InputObserver = {
+  receive(event: MusicEvent): void
+  flush(source?: EventOrigin['source'], sourceId?: string): void
+}
+
 export class MusicRouter {
   private channels = new Map<string, Channel>()
   private listeners = new Set<() => void>()
   private noteListeners = new Set<(note: number, held: ReadonlySet<number>, timestampMs: number) => void>()
 
+  private inputObservers = new Set<InputObserver>()
+
   constructor(private readonly audio: AudioOutput) {}
 
   receive(event: MusicEvent) {
+    for (const observer of this.inputObservers) observer.receive(event)
     const key = JSON.stringify([event.source, event.sourceId, event.channel])
     const channel = this.channels.get(key) ?? {
       source: event.source, sourceId: event.sourceId, sustain: false, notes: new Map<number, Press>(),
@@ -75,12 +83,14 @@ export class MusicRouter {
       this.channels.delete(key)
     }
     this.publish()
+    for (const observer of this.inputObservers) observer.flush(source, sourceId)
   }
 
   panic() {
     this.audio.panic()
     this.channels.clear()
     this.publish()
+    for (const observer of this.inputObservers) observer.flush()
   }
 
   snapshot(): MusicSnapshot {
@@ -104,6 +114,11 @@ export class MusicRouter {
   onAttack(listener: (note: number, held: ReadonlySet<number>, timestampMs: number) => void) {
     this.noteListeners.add(listener)
     return () => { this.noteListeners.delete(listener) }
+  }
+
+  observeInput(observer: InputObserver) {
+    this.inputObservers.add(observer)
+    return () => { this.inputObservers.delete(observer) }
   }
 
   private voiceId(key: string, note: number) {

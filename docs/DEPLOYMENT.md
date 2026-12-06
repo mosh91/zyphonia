@@ -2,7 +2,7 @@
 
 ## Local Docker development
 
-Compose runs the Vite development server in `web` and the browser suite in an on-demand `e2e` container. The web service publishes port 5173 to the host loopback interface. Preferences and exercise results stay in the host browser's IndexedDB. See the [local workflow](../README.md#run-with-docker) and [testing commands](TESTING.md#local-verification).
+Compose runs the Vite development server in `web` and the browser suite in an on-demand `e2e` container. The web service publishes port 5173 to the host loopback interface and hot-reloads bind-mounted web and workspace sources. Dependencies and Vite configuration live in the image. Rebuild the service after changing them. Preferences and exercise results stay in the host browser's IndexedDB. See the [local workflow](../README.md#run-with-docker) and [testing commands](TESTING.md#local-verification).
 
 ## Hosted deployment
 

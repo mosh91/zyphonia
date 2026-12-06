@@ -61,3 +61,13 @@ Ship three opening excerpts with local VexFlow notation and playable targets dra
 ## ADR-019 · Offer an opt-in offline build and licensed catalog
 
 List the six sourced repertoire entries in a public catalog with an edition link and a direct practice link. Download one build at a time because the exercises share application and notation bundles. Verify byte sizes and hashes before switching the saved download pointer. The service worker keeps online navigation current and falls back to the downloaded shell when navigation cannot reach the network. It intercepts app routes and same-origin build assets only. Worker updates follow the browser’s normal lifecycle without a forced activation or reload. External recordings, source links and YouTube need a connection.
+
+## ADR-020 · Add manifest-backed synths and record Studio input
+
+Keep built-in synth definitions as versioned local manifests with oscillator, envelope and gain. The selected ID is a portable preference. The initial instruments use the browser synth and require no sampled audio.
+
+Record normalized note and sustain messages from Studio input. Preserve channel and velocity and use the monotonic input timestamps. Finish with note-offs and pedal release for any held input. Each completed take is bounded to 30 minutes or 12,000 captured messages, plus cleanup messages. Export a standard MIDI file with millisecond timing at a fixed 120 BPM reference.
+
+## ADR-021 · Hot-reload Docker source with bind mounts
+
+Mount web and workspace source directories read-only into the development container. Enable polling in that container so file changes on the host reach Vite consistently. Keep dependencies in the built image and run end-to-end tests from the separate image. The web startup command enables hot reload without a separate watcher command.

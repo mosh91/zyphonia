@@ -1,5 +1,5 @@
 import { getContext, immediate, Limiter, start, Synth, Volume } from 'tone'
-import { noteFrequency, type AudioOutput } from '@zyphonia/music-engine'
+import { instrumentFor, noteFrequency, type AudioOutput, type InstrumentId } from '@zyphonia/music-engine'
 
 type Voice = { synth: Synth; released: boolean }
 type AudioState = 'locked' | 'unlocking' | 'ready' | 'audioError'
@@ -14,6 +14,7 @@ export class ToneOutput implements AudioOutput {
   private metronome?: { timer: ReturnType<typeof setInterval>; synth?: Synth }
   private metronomeVersion = 0
   private enabled = true
+  private instrument = instrumentFor('triangle')
   private state: AudioState = 'locked'
   private unlockVersion = 0
   private listeners = new Set<() => void>()
@@ -24,6 +25,13 @@ export class ToneOutput implements AudioOutput {
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
     return () => { this.listeners.delete(listener) }
+  }
+
+  setInstrument(id: InstrumentId) {
+    const instrument = instrumentFor(id)
+    if (instrument.id === this.instrument.id) return
+    for (const voice of this.voices.keys()) this.release(voice, true)
+    this.instrument = instrument
   }
 
   setEnabled(enabled: boolean) {
@@ -125,8 +133,8 @@ export class ToneOutput implements AudioOutput {
         if (oldest) this.release(oldest[0], true)
       }
       const synth = new Synth({
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.008, decay: 0.2, sustain: 0.42, release: 0.18 },
+        oscillator: { type: this.instrument.waveform },
+        envelope: this.instrument.envelope,
         onsilence: () => {
           const current = this.voices.get(id)
           if (current?.synth === synth && current.released) this.release(id, true)
@@ -137,7 +145,7 @@ export class ToneOutput implements AudioOutput {
     voice.released = false
     this.voices.delete(id)
     this.voices.set(id, voice)
-    voice.synth.triggerAttack(noteFrequency(note), immediate(), velocity / 127)
+    voice.synth.triggerAttack(noteFrequency(note), immediate(), velocity / 127 * this.instrument.gain)
   }
 
   release(id: string, immediateStop = false) {

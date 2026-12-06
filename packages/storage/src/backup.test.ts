@@ -49,3 +49,13 @@ it('round-trips valid media markers and rejects unordered cue times', () => {
   expect(readBackup(JSON.stringify(backup))?.timelines).toEqual([timeline])
   expect(readBackup(JSON.stringify({ ...backup, timelines: [{ ...timeline, cues: [...timeline.cues].reverse() }] }))).toBeUndefined()
 })
+
+it('round-trips the synth choice and MIDI takes, and rejects malformed MIDI messages', () => {
+  const midiTakes = [{ id: 'take', createdAt: song.createdAt,
+    events: [[0, 0x90, 60, 90], [200, 0x80, 60, 0]] as [number, number, number, number][] }]
+  const backup = makeBackup({ settings: { ...defaults, instrumentId: 'sine' }, songs: [], attempts: [], midiTakes })
+  const restored = readBackup(JSON.stringify(backup))
+  expect(restored?.settings.instrumentId).toBe('sine')
+  expect(restored?.midiTakes).toEqual(midiTakes)
+  expect(readBackup(JSON.stringify({ ...backup, midiTakes: [{ ...midiTakes[0], events: [[4, 0x90, 60, 90], [1, 0xf0, 60, 0]] }] }))).toBeUndefined()
+})

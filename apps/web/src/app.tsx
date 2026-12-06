@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { defaults, type LocalBackup } from '@zyphonia/storage'
 import { TimedPractice } from './components/timed-practice'
+import { StudioTools } from './components/studio-tools'
 import { Piano } from './components/piano'
 import { Backup } from './components/backup'
 import { ChordExplorer, Diagnostic, LearnNavigation, Lessons } from './components/learn'
@@ -62,6 +63,7 @@ export function App() {
       if (!mounted) return
       savedSettings.current = next
       session.audio.setEnabled(next.audio !== 'hardware')
+      session.audio.setInstrument(next.instrumentId)
       setSettings(next)
     }, () => {
       if (mounted) setReadError(true)
@@ -119,6 +121,7 @@ export function App() {
     savedSettings.current = next
     setSettings(next)
     if (patch.audio) session.audio.setEnabled(next.audio !== 'hardware')
+    if (patch.instrumentId) session.audio.setInstrument(patch.instrumentId)
     pendingWrites.current = pendingWrites.current.then(async () => {
       try {
         await session.store.saveSettings(next)
@@ -137,6 +140,7 @@ export function App() {
       const next = await session.store.restoreBackup(backup)
       savedSettings.current = next
       session.audio.setEnabled(next.audio !== 'hardware')
+      session.audio.setInstrument(next.instrumentId)
       setSettings(next)
       setSettingsRevision(value => value + 1)
       setReadError(false)
@@ -241,6 +245,7 @@ export function App() {
             <Route path="/learn/songs" element={<Suspense fallback={<p role="status">{t('loadingSongs')}</p>}><Songs {...environment} /></Suspense>} />
             <Route path="/studio" element={<>
               <header className="workspace-intro"><h1>{t('freePlay')}</h1><p>{t('studioIntro')}</p></header>
+              <StudioTools ready={loaded && !restoring} settings={settings} update={update} />
               <Piano key={reset} range={settings.range} names={names} />
             </>} />
             <Route path="/settings" element={<>

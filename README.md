@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exercise. In **Studio**, connect a MIDI device or use the virtual piano. Focus a piano key to play with the computer keyboard. In **Settings**, choose the note names, theme, language, keyboard range and sound output. Preferences and completed attempts are stored by browser profile and origin.
+Open [localhost:5173](http://localhost:5173). In **Learn**, try the C-major exercise. In **Studio**, choose a synth sound, then play a MIDI device or use the virtual piano. **Record MIDI** saves a take on this device when you stop. **Download MIDI** exports a standard `.mid` file. Focus a piano key to play with the computer keyboard. In **Settings**, choose the note names, theme, language, keyboard range and sound output. Preferences and completed attempts are stored by browser profile and origin.
 
 In **Learn → Songs**, practice one of the three starter hymns or import a plain-text or ChordPro chart. Use the transposition and loop controls to rehearse a chord sequence. Use **Import MIDI** for pitched tracks, **Import ABC** for single-voice tunes, and **Import MusicXML** for parts in an uncompressed score. These imports save the original content locally and offer patient practice in sections. **Settings → Local backup** exports and restores preferences, imported songs, and completed attempts.
 
@@ -31,13 +31,13 @@ In **Learn → Practice planner**, choose a 15-, 30-, 45- or 60-minute session a
 
 ### Run with Docker
 
-With Docker running and Compose 2.34.0 or later, start the web container with hot reload from the repository root.
+From the repository root, start the web container. Docker mounts application and workspace source files read-only and Vite watches them for hot reload.
 
 ```sh
-docker compose up --build --watch web
+docker compose up --build web
 ```
 
-Open [localhost:5173](http://localhost:5173) in your host browser. The browser handles MIDI, audio and local storage. Press Ctrl+C to stop the foreground session, or run `docker compose down` to remove the containers and their network.
+Open [localhost:5173](http://localhost:5173) in your host browser. The browser handles MIDI, audio and local storage. Edits under the web and workspace `src` directories appear without a container restart. Rebuild after changing dependencies, the Dockerfile or Vite configuration. Press Ctrl+C to stop the foreground session, or run `docker compose down` to remove the containers and their network.
 
 ## Verify
 

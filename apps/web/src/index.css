@@ -427,3 +427,8 @@ input[aria-invalid="true"] { border-color: var(--error); }
 @media (min-width: 900px) {
   .offline-jump { display: none; }
 }
+
+.studio-tools { margin-bottom: 16px; }
+.studio-tools .music-controls { margin-bottom: 8px; }
+.studio-tools .field-help:empty { display: none; }
+.studio-takes li { display: grid; gap: 8px; }

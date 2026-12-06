@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { parseMusicXmlSource } from './musicxml-source'
 import { maxBackupBytes } from './backup-limit'
-import { isKeyboardRange, maxAbcSize, maxMidiBytes, maxMusicXmlSize, maxSongInput, parseAbc, parseSongChart, readMidiSource, validMediaCues } from '@zyphonia/music-engine'
+import { instruments, isKeyboardRange, maxTakeEvents, maxTakeMs, maxAbcSize, maxMidiBytes, maxMusicXmlSize, maxSongInput, parseAbc, parseSongChart, readMidiSource, validMediaCues } from '@zyphonia/music-engine'
 
 const id = z.string().min(1).max(180)
 const timestamp = z.iso.datetime()
@@ -40,6 +40,7 @@ export type PlanPreferences = z.infer<typeof planSchema>
 
 const preferences = z.object({
   plan: planSchema.optional(),
+  instrumentId: z.literal(instruments.map(item => item.id)).optional(),
   language: z.enum(['system', 'en', 'es']),
   theme: z.enum(['system', 'light', 'dark']),
   names: z.enum(['language', 'latin', 'american']),
@@ -67,6 +68,19 @@ export const timelineSchema = z.object({
 })
 export type MediaTimeline = z.infer<typeof timelineSchema>
 
+const midiByte = z.number().int().min(0).max(127)
+const midiTakeSchema = z.object({
+  id,
+  createdAt: timestamp,
+  events: z.array(z.tuple([z.number().int().min(0).max(maxTakeMs),
+    z.number().int().min(0x80).max(0xbf), midiByte, midiByte])).min(1).max(maxTakeEvents * 2)
+    .refine(events => events.some(([, status, , velocity]) => (status & 0xf0) === 0x90 && velocity > 0) &&
+      events.every(([time, status, controller], index) =>
+        (index === 0 || time >= events[index - 1]![0]) &&
+        (status < 0xa0 || (status >= 0xb0 && [64, 120, 121, 123].includes(controller))))),
+})
+export type SavedMidiTake = z.infer<typeof midiTakeSchema>
+
 const backupSchema = z.object({
   format: z.literal('zyphonia-backup'),
   version: z.literal(1),
@@ -75,6 +89,7 @@ const backupSchema = z.object({
   songs: z.array(songSchema).refine(uniqueIds),
   attempts: z.array(attempt).refine(uniqueIds),
   timelines: z.array(timelineSchema).refine(uniqueIds).optional(),
+  midiTakes: z.array(midiTakeSchema).refine(uniqueIds).optional(),
 })
 
 export type LocalBackup = z.infer<typeof backupSchema>
